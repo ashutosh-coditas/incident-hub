@@ -1,5 +1,5 @@
 # actions - Spec
-Status: drafted | Slice: S4 | Prefix: ACT
+Status: implemented | Slice: S4 | Prefix: ACT
 
 ## Purpose
 Track what needs to be done, by whom, and by when: immediate mitigations and later follow-ups.
@@ -24,8 +24,8 @@ Track what needs to be done, by whom, and by when: immediate mitigations and lat
 - Only participants (and commander/admin) create actions; the owner updates their own.
 
 ## Acceptance criteria
-- [ ] Action without owner is rejected (ACT-REQ-01)
-- [ ] Dropped without reason is rejected (ACT-REQ-02)
+- [x] Action without owner is rejected (ACT-REQ-01)
+- [x] Dropped without reason is rejected (ACT-REQ-02)
 
 ## Out of scope
 Subtasks, reminders, assignment to teams.

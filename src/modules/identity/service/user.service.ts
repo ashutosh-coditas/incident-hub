@@ -31,6 +31,22 @@ export async function listUsers(): Promise<PublicUser[]> {
   return users.map(toPublicUser);
 }
 
+export interface DirectoryEntry {
+  id: string;
+  name: string;
+  role: AccountRole;
+}
+
+/** Active people (no emails) for pickers: owners, participants, handover. */
+export async function listDirectory(): Promise<DirectoryEntry[]> {
+  const users = await db.user.findMany({
+    where: { active: true },
+    select: { id: true, name: true, role: true },
+    orderBy: { name: "asc" },
+  });
+  return users;
+}
+
 export async function createUser(input: CreateUserInput): Promise<PublicUser> {
   const existing = await db.user.findUnique({ where: { email: input.email } });
   if (existing) {

@@ -1,5 +1,5 @@
 # coordination - Spec
-Status: drafted | Slice: S4 | Prefix: COO
+Status: implemented | Slice: S4 | Prefix: COO
 
 ## Purpose
 Who is involved in an incident and in what role, with exactly one clear commander at all times.
@@ -24,8 +24,8 @@ Who is involved in an incident and in what role, with exactly one clear commande
 - Every change writes a role_change timeline event.
 
 ## Acceptance criteria
-- [ ] After any sequence of handovers there is exactly one active commander (COO-REQ-01)
-- [ ] Handover to a non-participant succeeds and adds them (COO-REQ-03)
+- [x] After any sequence of handovers there is exactly one active commander (COO-REQ-01)
+- [x] Handover to a non-participant succeeds and adds them (COO-REQ-03)
 
 ## Out of scope
 On-call schedules, paging, escalation policies.

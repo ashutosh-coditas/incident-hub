@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionsPanel } from "@/modules/actions/components/actions-panel";
+import { PeoplePanel } from "@/modules/coordination/components/people-panel";
 import { requireUser } from "@/modules/identity";
 import { getIncident } from "@/modules/incidents";
 import { IncidentActions } from "@/modules/incidents/components/incident-actions";
@@ -7,6 +10,7 @@ import { TimelineFeed } from "@/modules/timeline/components/timeline-feed";
 import { UpdateComposer } from "@/modules/timeline/components/update-composer";
 import { AppError } from "@/shared/lib/errors";
 import { Badge } from "@/shared/ui/badge";
+import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 type Params = Promise<{ key: string }>;
@@ -65,6 +69,13 @@ export default async function IncidentPage({ params }: { params: Params }) {
             </CardContent>
           </Card>
 
+          <ActionsPanel
+            incidentKey={incident.key}
+            currentUserId={user.id}
+            canCreate={permissions.createAction}
+            lead={permissions.lead}
+          />
+
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Timeline</CardTitle>
@@ -89,19 +100,40 @@ export default async function IncidentPage({ params }: { params: Params }) {
             </CardContent>
           </Card>
 
+          <PeoplePanel
+            incidentKey={incident.key}
+            participants={incident.participants}
+            currentUserId={user.id}
+            canManage={permissions.manageParticipants}
+            canJoin={permissions.join}
+          />
+
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">People</CardTitle>
+              <CardTitle className="text-base">Postmortem</CardTitle>
             </CardHeader>
-            <CardContent>
-              <ul className="flex flex-col gap-2 text-sm">
-                {incident.participants.map((person) => (
-                  <li key={person.userId} className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{person.name}</span>
-                    <span className="text-muted-foreground text-xs capitalize">{person.role}</span>
-                  </li>
-                ))}
-              </ul>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {incident.status === "resolved" || incident.status === "closed" ? (
+                <>
+                  <p className="text-muted-foreground">
+                    {incident.postmortemSkippedReason
+                      ? `Skipped: ${incident.postmortemSkippedReason}`
+                      : incident.hasPostmortem
+                        ? "A postmortem is on file."
+                        : "Not written yet. Close needs a postmortem or a skip reason."}
+                  </p>
+                  <Link
+                    href={`/incidents/${incident.key}/postmortem`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    {incident.hasPostmortem && !incident.postmortemSkippedReason
+                      ? "View postmortem"
+                      : "Write postmortem"}
+                  </Link>
+                </>
+              ) : (
+                <p className="text-muted-foreground">Available once the incident is resolved.</p>
+              )}
             </CardContent>
           </Card>
 

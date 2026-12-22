@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fetchJson } from "@/shared/lib/fetch-json";
@@ -187,6 +188,14 @@ export function IncidentActions({
                 />
               )}
             </label>
+            {panel === "close" && !incident.hasPostmortem && (
+              <Link
+                href={`/incidents/${incident.key}/postmortem`}
+                className="text-primary text-sm underline"
+              >
+                Write a postmortem instead
+              </Link>
+            )}
             <div className="flex gap-2">
               <Button
                 type="submit"

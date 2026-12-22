@@ -10,9 +10,11 @@
 | incidents | POST /incidents/:key/resolve, /close, /reopen | lifecycle |
 | timeline | GET /incidents/:key/timeline?after=cursor | polling |
 | incidents | POST /incidents/:key/updates, /notes | status update, note (logged via timeline) |
-| coordination | POST/DELETE /incidents/:id/participants, POST /incidents/:id/handover | roles |
-| actions | GET/POST /incidents/:id/actions, PATCH /actions/:id, GET /me/actions | actions |
-| postmortem | GET/PUT /incidents/:id/postmortem, GET .../export.md | postmortem |
+| identity | GET /people | people picker (active users, no emails) |
+| coordination | POST /incidents/:key/participants, DELETE /incidents/:key/participants/:userId | add / remove / leave |
+| coordination | POST /incidents/:key/join, POST /incidents/:key/handover | self-join, hand over command |
+| actions | GET/POST /incidents/:key/actions, PATCH /actions/:actionId, GET /me/actions | actions |
+| postmortem | GET/PUT /incidents/:key/postmortem, GET /incidents/:key/postmortem/export | postmortem, Markdown download |
 | ai-assist | POST /incidents/:id/summary, POST /incidents/:id/postmortem/ai | AI drafts |
 | dashboard | GET /dashboard | counts and lists |
 | stakeholder | GET /stakeholder/:incidentKey | read-only view |

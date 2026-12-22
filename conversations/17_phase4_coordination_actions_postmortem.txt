@@ -1,0 +1,52 @@
+PHASE 4: coordination, actions, postmortem (slices S4 + S5)
+Branch: feat/s4-s5-collaboration | Date: 2026-12-22
+
+Decisions (recommended defaults; user: "use recommended suggestions, revisit at end"):
+ - Coordination: exactly one commander. Handover demotes the old commander to
+   responder, then promotes or creates the new one; a non-participant is added.
+   Viewers cannot take part; the commander cannot be removed; members can
+   self-join as responder/observer; anyone can leave; commander/admin remove others.
+ - Concurrency: lockIncident bumps the incident version to serialise role
+   changes; unique-violation (P2002) maps to 409.
+ - Actions: open -> in_progress -> done; dropped needs a reason; done/dropped can
+   only reopen; owner must be an active non-viewer; commander/admin reassign;
+   due date not in the past on create; version check (409). New timeline event
+   type action_updated (migration 20261222105840_add_action_updated).
+ - Postmortem: available once Resolved/Closed; summary required (min 10);
+   sections impact/rootCause/wentWell/wentBadly/followUps; draft built from facts
+   (blameless, human sections empty); Markdown export neutralises < and &;
+   saving clears skippedReason and sets aiGenerated=false; writes postmortem_event.
+ - People picker: GET /api/people (active users, no emails).
+ - Dependency added: postmortem -> actions (follow-ups in the draft).
+
+Built:
+ - coordination: commander-rules (unit tested), schemas, service, PeoplePanel,
+   routes participants / participants/:userId / join / handover.
+ - actions: action-status domain, schemas, service, ActionsPanel, ActionDue,
+   routes incident actions / actions/:id / me/actions, "My actions" page.
+ - postmortem: builder + markdown-export domain, schema, service, editor page,
+   routes postmortem + export.
+ - timeline: action_updated type; role_change descriptions in the feed.
+ - incidents: permissions gained manageParticipants/join/createAction/lead/
+   editPostmortem; getIncidentContext; close panel links to the postmortem.
+
+Verification:
+ - lint, typecheck, prettier OK; 189 unit tests passing (19 files); build OK.
+ - ~100 API checks against a production server, all as expected: directory
+   (no email leak, 401), join rules (viewer 403, bad role 422, twice 422),
+   add/remove rules, one-commander invariant across handovers, two concurrent
+   handovers -> one 409 + one 200 with one commander, role_change events;
+   action validation (owner, title, past date, viewer owner), permissions,
+   stale version 409, status machine, completedAt, drop reason, timeline events;
+   postmortem unavailable before resolve, 422 on short summary, viewer read-only,
+   upsert, hostile text exported inert (attachment, text/markdown, nosniff),
+   close gate, edits allowed after close, pages and redirects.
+
+Not verified:
+ - Browser/UI checks (phone width, dark/light, panel rendering, two-tab
+   behaviour). Test cases COO-TC-03, ACT-TC-05, PMT-TC-06 stay "todo", plus the
+   Phase 3 UI cases.
+ - Leftover local test data: deactivated "Temp Tester" user and archived
+   "Temp Archive Svc" service (local DB only).
+
+Deferred: secret-guard hook regex fix (user: "fix_later").
