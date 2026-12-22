@@ -1,6 +1,8 @@
 # services - Design
-Status: stub (fill at S2 start) | Slice: S2
+Status: implemented (S2)
 
-UX: Services list + add/edit dialog (admin); multi-select picker used by the declare form.
-Data: `services`. API: GET/POST/PATCH /services.
-Depends on: shared only. Used by: incidents.
+- `GET|POST /api/services`, `PATCH /api/services/:serviceId` (write = admin only).
+- Names are unique case-insensitively (checked in the service layer; the DB has a case-sensitive unique index as a backstop).
+- Archived services stay linked to old incidents but are hidden from pickers; `findActiveServiceIds` rejects archived ids when declaring.
+- UI: `ServiceAdminPanel` on `/admin/services`.
+- Depends on: shared only. Used by: incidents.

@@ -1,0 +1,75 @@
+================================================================================
+SESSION   : 1
+PHASE     : 16 - Development Phase 3: services, incidents, timeline (S2 + S3)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+BRANCH    : feat/s2-s3-incidents
+================================================================================
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+1. (after Phase 2) Squash-merge PR #2, sync main, then start Phase 3; fix the
+   secret-guard hook regex later.
+2. Update the README to include the whole plan and details (even for phases not
+   done yet): easily readable, simple, understandable, well designed. After that
+   proceed with the next phases.
+
+--------------------------------------------------------------------------------
+ASSISTANT (summary of work)
+--------------------------------------------------------------------------------
+PR #2 squash-merged (03c543b); local main synced; branch feat/s2-s3-incidents.
+
+README rewritten: idea, pain-to-feature table, features (must/should/out of
+scope), lifecycle diagram (mermaid), permissions matrix, principles, roadmap
+table with per-phase status, quick start + demo accounts + commands,
+architecture diagram + stack + layout + data model, security, quality, and a
+documentation map.
+
+Phase 3 delivered:
+ - services module: schemas, service (list/create/update/archive, case-
+   insensitive unique names, findActiveServiceIds), API (GET/POST /api/services,
+   PATCH /api/services/:id), admin page /admin/services.
+ - timeline module: recordEvent(tx, ...) (append-only, no update/delete),
+   listEvents with a seq cursor, domain overdue (15/30/60/none, overdue at
+   now >= due), secrets heuristics, describe-event, UpdateDue badge,
+   TimelineFeed (TanStack Query polling every 7 s, merge by id, refreshes the
+   page on new events), UpdateComposer (update/note, template, secrets warning).
+ - incidents module: domain state machine + incident key (unit tested),
+   Zod schemas, service (declare, change, resolve, close, reopen, postUpdate,
+   postNote, list with filters, get with computed permissions), each command in
+   one transaction with its timeline event, optimistic version check (409).
+   API under /api/incidents/:key (+ resolve, close, reopen, updates, notes,
+   timeline). UI: list with GET filters, declare form, detail page (header with
+   status stepper + elapsed + overdue badge, commander controls, composer, live
+   timeline, services, people), not-found page.
+ - Shared: useNow hook (hydration-safe clock), fetchJson, severity/status badges,
+   formatDuration. Nav: Incidents, Services (admin). Dashboard placeholder links.
+ - Design decision: postUpdate/postNote live in incidents (they mutate the
+   incident and need participant checks); timeline stays dependent on shared only.
+ - Design decision: reopen returns to Investigating; close without a postmortem
+   stores the skip reason on a postmortem row.
+
+Verification:
+ - lint, typecheck OK; 146 unit tests passing; build OK.
+ - ~90 API checks against a production server, all as expected: service CRUD and
+   case-insensitive duplicates, archive hides from picker, declare validation
+   (no service / bad severity / archived service), commander becomes commander,
+   role checks (viewer, responder non-participant 403), cursor polling (no
+   duplicates, garbage cursor safe), no edit/delete on timeline (405), state
+   machine (skip forward, back one, back two blocked, same status blocked),
+   severity change recomputes due, stale version 409, two parallel resolves ->
+   one 200 and one 409, resolve/close/reopen rules incl. admin-only reopen of
+   Closed, closed incidents reject updates, filters/sort, pages and redirects,
+   cross-origin POST blocked.
+
+Not verified:
+ - Browser/UI checks (phone width, dark/light, live feed in two tabs, double
+   click declare, XSS rendering): the IDE browser tool needed approval for every
+   click, so the UI was not exercised visually. Test cases INC-TC-11/13,
+   TML-TC-08/09/11/12/13 and SVC-TC-01 remain "todo".
+ - Participants cannot be added until Phase 4 (coordination), so a non-commander
+   member cannot post updates yet.
+
+EXIT CRITERIA (plan): declare, post updates, live feed + overdue flag -> MET at
+API level; UI visual check pending.
