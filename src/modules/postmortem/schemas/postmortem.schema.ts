@@ -9,5 +9,7 @@ export const savePostmortemSchema = z.object({
   wentWell: section,
   wentBadly: section,
   followUps: section,
+  /** True only when the text is exactly what the AI produced (the editor decides). */
+  aiGenerated: z.boolean().default(false),
 });
 export type SavePostmortemInput = z.infer<typeof savePostmortemSchema>;

@@ -15,9 +15,9 @@
 | coordination | POST /incidents/:key/join, POST /incidents/:key/handover | self-join, hand over command |
 | actions | GET/POST /incidents/:key/actions, PATCH /actions/:actionId, GET /me/actions | actions |
 | postmortem | GET/PUT /incidents/:key/postmortem, GET /incidents/:key/postmortem/export | postmortem, Markdown download |
-| ai-assist | POST /incidents/:id/summary, POST /incidents/:id/postmortem/ai | AI drafts |
-| dashboard | GET /dashboard | counts and lists |
-| stakeholder | GET /stakeholder/:incidentKey | read-only view |
+| ai-assist | POST /incidents/:key/summary, POST /incidents/:key/postmortem/ai | AI drafts (generate only, never saved; fallback without a key) |
+| dashboard | GET /dashboard | counters, active, recently resolved, my actions |
+| stakeholder | GET /stakeholder/:key | read-only view (status updates only; no write methods) |
 | shared | GET /health | health check |
 
 Error shape: `{ "error": { "code", "message", "fields?" } }`. Status codes: 401, 403, 404, 409, 422.

@@ -59,6 +59,7 @@ export default async function PostmortemPage({ params }: { params: Params }) {
           initial={view.saved ?? view.draft}
           draft={view.draft}
           savedBefore={view.saved !== null}
+          initialAiGenerated={view.saved?.aiGenerated ?? false}
           editable={view.editable}
         />
       )}

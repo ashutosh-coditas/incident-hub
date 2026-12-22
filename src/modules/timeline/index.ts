@@ -1,6 +1,11 @@
 // Public API of the timeline module. Other modules import only from here.
-export { recordEvent, listEvents } from "./service/timeline.service";
-export type { RecordEventInput, TimelineEventDto, TimelinePage } from "./service/timeline.service";
+export { recordEvent, listEvents, listStatusUpdates } from "./service/timeline.service";
+export type {
+  RecordEventInput,
+  StatusUpdateDto,
+  TimelineEventDto,
+  TimelinePage,
+} from "./service/timeline.service";
 export { computeNextDue, getUpdateState, cadenceMinutes } from "./domain/overdue";
 export type { UpdateState } from "./domain/overdue";
 export { detectSecrets } from "./domain/secrets";

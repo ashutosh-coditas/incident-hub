@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SummaryCard } from "@/modules/ai-assist/components/summary-card";
 import { ActionsPanel } from "@/modules/actions/components/actions-panel";
 import { PeoplePanel } from "@/modules/coordination/components/people-panel";
 import { requireUser } from "@/modules/identity";
@@ -69,6 +70,8 @@ export default async function IncidentPage({ params }: { params: Params }) {
             </CardContent>
           </Card>
 
+          {permissions.post && <SummaryCard incidentKey={incident.key} />}
+
           <ActionsPanel
             incidentKey={incident.key}
             currentUserId={user.id}
@@ -134,6 +137,23 @@ export default async function IncidentPage({ params }: { params: Params }) {
               ) : (
                 <p className="text-muted-foreground">Available once the incident is resolved.</p>
               )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Share status</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              <p className="text-muted-foreground">
+                A read-only, plain-language page for support and management.
+              </p>
+              <Link
+                href={`/stakeholder/${incident.key}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Open stakeholder view
+              </Link>
             </CardContent>
           </Card>
 

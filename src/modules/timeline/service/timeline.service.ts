@@ -75,3 +75,28 @@ export async function listEvents(incidentId: string, after = "0"): Promise<Timel
 
   return { events, cursor: events.length ? events[events.length - 1].seq : afterSeq.toString() };
 }
+
+export interface StatusUpdateDto {
+  id: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+/** Newest-first status updates only (no notes, actions or role changes). Used by the stakeholder view. */
+export async function listStatusUpdates(incidentId: string, limit = 5): Promise<StatusUpdateDto[]> {
+  const rows = await db.timelineEvent.findMany({
+    where: { incidentId, type: "update" },
+    orderBy: { seq: "desc" },
+    take: Math.min(Math.max(limit, 1), 50),
+  });
+  return rows.map((row) => {
+    const payload = (row.payload ?? {}) as Record<string, unknown>;
+    return {
+      id: row.id,
+      message: typeof payload.message === "string" ? payload.message : "",
+      status: typeof payload.status === "string" ? payload.status : "",
+      createdAt: row.createdAt.toISOString(),
+    };
+  });
+}

@@ -8,7 +8,7 @@ Status: implemented (S5) | Slice: S5
 ## Rules
 - Available once the incident is Resolved or Closed. Summary required (min 10 chars); sections: impact, rootCause, wentWell, wentBadly, followUps.
 - Draft is built from facts (service, declared time, severity, timeline, follow-up actions); blameless; human sections left empty.
-- Saving clears `skippedReason`, sets `aiGenerated=false` and writes a `postmortem_event`.
+- Saving clears `skippedReason`, stores `aiGenerated` as sent by the editor (true only for unedited AI text) and writes a `postmortem_event`.
 - Export neutralises `<` and `&` in user text; served as `text/markdown` attachment with `nosniff`.
 - Close gate (in `incidents`): a postmortem row (content or skip reason) must exist. A skip reason creates a row with `skippedReason`.
 

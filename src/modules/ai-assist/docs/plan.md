@@ -1,6 +1,5 @@
 # ai-assist - Plan
-Status: stub | Slice: S7 | Estimate: fill at slice start
+Status: done (Phase 5)
 
-Build order: provider interface + fallback (unit tests) -> prompt builder -> real provider -> API -> UI buttons.
-Risks: provider variance; keep strictly optional and isolated. Cut first if time runs short.
-Done when: AIA Must requirements covered by tasks and test cases.
+Built: pure domain (prompt + redaction, fallback, parse/merge, with-fallback, select-provider; unit tests) -> OpenAI-compatible provider -> service with permissions and rate limit -> routes -> summary card and editor button.
+Verified against a local mock provider (ok, bad output, HTTP 500, slow) and with no key.

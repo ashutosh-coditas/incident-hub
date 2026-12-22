@@ -14,3 +14,4 @@ Posting an update also changes the incident (last_update_at, next_update_due_at)
 
 ## Safety
 Messages are stored as plain text and rendered as text (React escapes them). Max 2000 characters.
+- Also exposes `listStatusUpdates(incidentId, limit)` (newest-first, status updates only) for the stakeholder view.

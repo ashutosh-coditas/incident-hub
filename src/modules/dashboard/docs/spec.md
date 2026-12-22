@@ -1,5 +1,5 @@
 # dashboard - Spec
-Status: drafted | Slice: S6 | Prefix: DSH
+Status: implemented | Slice: S6 | Prefix: DSH
 
 ## Purpose
 One screen that answers "what is on fire, and what is on me?".
@@ -24,8 +24,8 @@ One screen that answers "what is on fire, and what is on me?".
 - Empty states explain the next step.
 
 ## Acceptance criteria
-- [ ] Counters equal list lengths for the same data (DSH-REQ-04)
-- [ ] Resolved incidents leave the active section (DSH-REQ-01)
+- [x] Counters equal list lengths for the same data (DSH-REQ-04)
+- [x] Resolved incidents leave the active section (DSH-REQ-01)
 
 ## Out of scope
 MTTA/MTTR charts, exports.

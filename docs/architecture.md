@@ -14,8 +14,9 @@ Inside a module: UI / API -> `service/` -> `domain/` (pure).
   - incidents -> services, identity, timeline
   - coordination, actions, postmortem, stakeholder -> incidents, timeline
   - postmortem -> actions (follow-ups in the draft)
-  - dashboard -> incidents, actions
-  - ai-assist -> timeline, postmortem
+  - dashboard -> incidents, actions, timeline
+  - ai-assist -> identity, incidents, timeline, postmortem
+  - stakeholder -> incidents, timeline (no actions, no notes)
   - timeline, identity, services -> shared only
 - `shared/` contains only cross-cutting code.
 

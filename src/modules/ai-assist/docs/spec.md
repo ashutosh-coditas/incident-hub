@@ -1,5 +1,5 @@
 # ai-assist - Spec
-Status: drafted | Slice: S7 | Prefix: AIA
+Status: implemented | Slice: S7 | Prefix: AIA
 
 ## Purpose
 Optional AI help: a plain-language timeline summary for stakeholders and a postmortem draft. The product works fully without it.
@@ -23,8 +23,8 @@ Optional AI help: a plain-language timeline summary for stakeholders and a postm
 - AI output is never saved without the user pressing save.
 
 ## Acceptance criteria
-- [ ] With no key configured, both actions still return a useful draft (AIA-REQ-02)
-- [ ] Key never appears in client bundles or responses (AIA-REQ-04)
+- [x] With no key configured, both actions still return a useful draft (AIA-REQ-02)
+- [x] Key never appears in client bundles or responses (AIA-REQ-04)
 
 ## Out of scope
 Chat assistant, automatic updates, root cause prediction.
