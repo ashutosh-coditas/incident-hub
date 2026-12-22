@@ -11,10 +11,13 @@ deny() {
 }
 
 # Only inspect git add / commit / push commands.
-echo "$cmd" | grep -Eq '(^|[;&| ])git +(add|commit|push)( |$)' || allow
+echo "$cmd" | grep -Eq '(^|[;&|( ])git +(add|commit|push)( |$)' || allow
 
 # Force-adding bypasses .gitignore.
-if echo "$cmd" | grep -Eq 'git +add +.*(-f|--force)( |$)'; then
+# `git` must start a command (line start or after ; & | or "("), so prose in a
+# commit message is not matched. Only look inside the same simple command (stop
+# at ; & |), and accept combined short flags such as -fA.
+if echo "$cmd" | grep -Eq '(^|[;&|(]) *git +add( +[^;&|]*)? +(--force|-[A-Za-z]*f[A-Za-z]*)( |$|[;&|])'; then
   deny "Blocked: 'git add --force' bypasses .gitignore and could stage secrets."
 fi
 
@@ -27,7 +30,7 @@ if echo "$staged_files" | grep -Eq '(^|/)\.env($|\.(local|development|production
 fi
 
 added_lines=$(git diff --cached -U0 2>/dev/null | grep -E '^\+[^+]')
-if echo "$added_lines" | grep -Eq 'AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+if echo "$added_lines" | grep -Eq 'AKIA[0-9A-Z]{16}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
   deny "Blocked: staged changes look like they contain a secret or API key. Remove it and use an environment variable."
 fi
 
