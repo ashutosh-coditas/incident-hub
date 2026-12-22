@@ -13,7 +13,7 @@ Slices S0-S8 from `AGENTS.md` grouped into phases. One branch + one PR per phase
 | 6 | S8 | all | Finish unit tests; QA checklist + demo script from fresh seed; security/validation pass; polish; demo seed; README; optional deploy | Release checklist ticked | ~2 h |
 
 ## Status
-- Phase 0: done. Phase 1: done (PR #1). Phase 2: done. Phases 3-6: pending.
+- Phase 0: done. Phase 1: done (PR #1). Phase 2: done (PR #2). Phase 3: done, in review. Phases 4-6: pending.
 
 ## Per-phase routine
 1. Fill the module's `design.md`, `plan.md`, `tasks.md` (use the `new-module` skill if the module folder is missing).

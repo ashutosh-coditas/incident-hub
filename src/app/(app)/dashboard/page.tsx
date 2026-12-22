@@ -1,6 +1,8 @@
-import { requireUser } from "@/modules/identity";
+import Link from "next/link";
+import { can, requireUser } from "@/modules/identity";
 import { SEVERITIES } from "@/shared/config/design-tokens";
 import { Badge } from "@/shared/ui/badge";
+import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 
 export const metadata = { title: "Dashboard · IncidentHub" };
@@ -26,6 +28,14 @@ export default async function DashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
+          {can(user.role, "incident.declare") && (
+            <Link href="/incidents/new" className={buttonVariants()}>
+              Declare incident
+            </Link>
+          )}
+          <Link href="/incidents" className={buttonVariants({ variant: "outline" })}>
+            View incidents
+          </Link>
           {Object.values(SEVERITIES).map((s) => (
             <Badge key={s.label} className={s.badge}>
               {s.label} · {s.name}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMinutes, formatRelative, minutesBetween } from "./time";
+import { addMinutes, formatDuration, formatRelative, minutesBetween } from "./time";
 
 const NOW = new Date("2026-12-22T10:00:00.000Z");
 
@@ -23,5 +23,17 @@ describe("formatRelative", () => {
     [-60 * 49, "2 d ago"],
   ])("formats an offset of %f minutes as %s", (offset, expected) => {
     expect(formatRelative(addMinutes(NOW, offset), NOW)).toBe(expected);
+  });
+});
+
+describe("formatDuration", () => {
+  it.each([
+    [-5000, "0s"],
+    [45_000, "45s"],
+    [12 * 60_000, "12m"],
+    [(2 * 60 + 14) * 60_000, "2h 14m"],
+    [(3 * 24 + 4) * 3_600_000, "3d 4h"],
+  ])("%s ms -> %s", (ms, expected) => {
+    expect(formatDuration(ms)).toBe(expected);
   });
 });

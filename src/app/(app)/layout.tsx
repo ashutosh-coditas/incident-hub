@@ -10,8 +10,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!user) redirect("/login");
 
   // Items are added here as modules ship (incidents, actions, services, ...).
-  const nav: NavItem[] = [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }];
+  const nav: NavItem[] = [
+    { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+    { href: "/incidents", label: "Incidents", icon: "incidents" },
+  ];
   if (can(user.role, "admin.manage")) {
+    nav.push({ href: "/admin/services", label: "Services", icon: "services" });
     nav.push({ href: "/admin/users", label: "Users", icon: "users" });
   }
 

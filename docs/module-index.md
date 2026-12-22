@@ -3,9 +3,9 @@
 | Module | Prefix | Slice | Purpose | Status | Docs |
 |---|---|---|---|---|---|
 | identity | IDN | S1 | auth, session, guard, user admin | done | [docs](../src/modules/identity/docs) |
-| services | SVC | S2 | service catalog | docs drafted | [docs](../src/modules/services/docs) |
-| incidents | INC | S2 | declare, lifecycle, list, detail | docs drafted | [docs](../src/modules/incidents/docs) |
-| timeline | TML | S3 | events, updates, notes, overdue, polling | docs drafted | [docs](../src/modules/timeline/docs) |
+| services | SVC | S2 | service catalog | done | [docs](../src/modules/services/docs) |
+| incidents | INC | S2 | declare, lifecycle, list, detail | done (postmortem link in Phase 4) | [docs](../src/modules/incidents/docs) |
+| timeline | TML | S3 | events, updates, notes, overdue, polling | done | [docs](../src/modules/timeline/docs) |
 | coordination | COO | S4 | participants, roles, handover | docs drafted | [docs](../src/modules/coordination/docs) |
 | actions | ACT | S4 | action items, my actions | docs drafted | [docs](../src/modules/actions/docs) |
 | postmortem | PMT | S5 | resolve summary, editor, export | docs drafted | [docs](../src/modules/postmortem/docs) |

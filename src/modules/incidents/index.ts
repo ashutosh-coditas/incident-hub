@@ -1,0 +1,29 @@
+// Public API of the incidents module. Other modules import only from here.
+export {
+  changeIncident,
+  closeIncident,
+  declareIncident,
+  getIncident,
+  getIncidentId,
+  listIncidents,
+  postNote,
+  postUpdate,
+  reopenIncident,
+  resolveIncident,
+} from "./service/incident.service";
+export type {
+  IncidentDetail,
+  IncidentPermissions,
+  IncidentSummary,
+} from "./service/incident.service";
+export { formatIncidentKey, parseIncidentKey } from "./domain/incident-key";
+export { ACTIVE_STATUSES, STATUS_ORDER, isActiveStatus } from "./domain/incident-state-machine";
+export {
+  changeIncidentSchema,
+  closeIncidentSchema,
+  declareIncidentSchema,
+  listIncidentsQuerySchema,
+  reopenIncidentSchema,
+  resolveIncidentSchema,
+} from "./schemas/incident.schema";
+export type { ListIncidentsQuery } from "./schemas/incident.schema";

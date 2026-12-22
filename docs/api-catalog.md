@@ -5,11 +5,11 @@
 | identity | POST /auth/login, POST /auth/logout, GET /me | session |
 | identity | GET/POST/PATCH /users | admin user management |
 | services | GET/POST/PATCH /services | catalog |
-| incidents | GET/POST /incidents, GET /incidents/:id | list, declare, detail |
-| incidents | PATCH /incidents/:id | severity/status change |
-| incidents | POST /incidents/:id/resolve, /close, /reopen | lifecycle |
-| timeline | GET /incidents/:id/timeline?after=cursor | polling |
-| timeline | POST /incidents/:id/updates, /notes | status update, note |
+| incidents | GET/POST /incidents, GET /incidents/:key | list (filters), declare, detail (`:key` is e.g. INC-001) |
+| incidents | PATCH /incidents/:key | severity/status change |
+| incidents | POST /incidents/:key/resolve, /close, /reopen | lifecycle |
+| timeline | GET /incidents/:key/timeline?after=cursor | polling |
+| incidents | POST /incidents/:key/updates, /notes | status update, note (logged via timeline) |
 | coordination | POST/DELETE /incidents/:id/participants, POST /incidents/:id/handover | roles |
 | actions | GET/POST /incidents/:id/actions, PATCH /actions/:id, GET /me/actions | actions |
 | postmortem | GET/PUT /incidents/:id/postmortem, GET .../export.md | postmortem |
