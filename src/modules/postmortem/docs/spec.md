@@ -1,5 +1,5 @@
 # postmortem - Spec
-Status: drafted | Slice: S5 | Prefix: PMT
+Status: implemented | Slice: S5 | Prefix: PMT
 
 ## Purpose
 Turn the timeline into a blameless postmortem: resolution summary, editable sections, and Markdown export.
@@ -23,8 +23,8 @@ Turn the timeline into a blameless postmortem: resolution summary, editable sect
 - One postmortem per incident.
 
 ## Acceptance criteria
-- [ ] Postmortem unavailable before Resolved (PMT-REQ-01)
-- [ ] Exported file contains every section and the timeline (PMT-REQ-03)
+- [x] Postmortem unavailable before Resolved (PMT-REQ-01)
+- [x] Exported file contains every section and the timeline (PMT-REQ-03)
 
 ## Out of scope
 Review/sign-off workflow, publishing, PDF export.

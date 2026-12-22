@@ -6,3 +6,4 @@ export type { UpdateState } from "./domain/overdue";
 export { detectSecrets } from "./domain/secrets";
 export { messageSchema } from "./schemas/message.schema";
 export type { MessageInput } from "./schemas/message.schema";
+export { describeEvent } from "./domain/describe-event";

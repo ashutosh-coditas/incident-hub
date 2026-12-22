@@ -35,6 +35,24 @@ describe("describeEvent", () => {
     ).toBe("Postmortem skipped: Minor");
   });
 
+  it("describes people changes", () => {
+    expect(
+      describeEvent({
+        type: "role_change",
+        payload: { action: "added", name: "Riley", role: "responder" },
+      }).text,
+    ).toBe("Riley added as responder");
+    expect(
+      describeEvent({
+        type: "role_change",
+        payload: { action: "handover", name: "Sam", addedToIncident: true },
+      }).text,
+    ).toBe("Sam is now commander (added to the incident)");
+    expect(
+      describeEvent({ type: "role_change", payload: { action: "left", name: "Riley" } }).text,
+    ).toBe("Riley left");
+  });
+
   it("is safe with unknown types and missing payload fields", () => {
     expect(describeEvent({ type: "mystery", payload: {} })).toEqual({ label: "mystery", text: "" });
   });

@@ -7,6 +7,7 @@ export const EVENT_TYPES = {
   note: { label: "Note", tone: "muted" },
   role_change: { label: "Role change", tone: "muted" },
   action_created: { label: "Action added", tone: "muted" },
+  action_updated: { label: "Action updated", tone: "muted" },
   action_completed: { label: "Action done", tone: "success" },
   action_dropped: { label: "Action dropped", tone: "muted" },
   resolved: { label: "Resolved", tone: "success" },

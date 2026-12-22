@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const nav: NavItem[] = [
     { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
+    { href: "/actions", label: "My actions", icon: "actions" },
   ];
   if (can(user.role, "admin.manage")) {
     nav.push({ href: "/admin/services", label: "Services", icon: "services" });

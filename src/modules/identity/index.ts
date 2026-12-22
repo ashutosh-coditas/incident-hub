@@ -10,5 +10,6 @@ export {
 } from "./service/current-user";
 export type { PublicUser } from "./service/user.service";
 export { login } from "./service/auth.service";
-export { createUser, listUsers, updateUser } from "./service/user.service";
+export { createUser, listDirectory, listUsers, updateUser } from "./service/user.service";
+export type { DirectoryEntry } from "./service/user.service";
 export { createUserSchema, loginSchema, updateUserSchema } from "./schemas/user.schema";

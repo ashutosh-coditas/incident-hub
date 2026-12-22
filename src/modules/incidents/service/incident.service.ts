@@ -61,6 +61,7 @@ export interface IncidentDetail extends IncidentSummary {
   version: number;
   participants: { userId: string; name: string; role: string }[];
   hasPostmortem: boolean;
+  postmortemSkippedReason: string | null;
 }
 
 /** What the signed-in user can do on one incident (computed server-side, used by the UI to show controls). */
@@ -70,6 +71,12 @@ export interface IncidentPermissions {
   resolve: boolean;
   close: boolean;
   reopen: boolean;
+  manageParticipants: boolean;
+  join: boolean;
+  createAction: boolean;
+  /** Commander or admin of this incident (regardless of status). */
+  lead: boolean;
+  editPostmortem: boolean;
 }
 
 const iso = (date: Date | null) => (date ? date.toISOString() : null);
@@ -105,6 +112,7 @@ function toDetail(row: IncidentRow): IncidentDetail {
       role: p.role,
     })),
     hasPostmortem: row.postmortem !== null,
+    postmortemSkippedReason: row.postmortem?.skippedReason ?? null,
   };
 }
 
@@ -127,6 +135,35 @@ function permissionsFor(row: IncidentRow, user: PublicUser): IncidentPermissions
     reopen:
       (row.status === "resolved" && can(user.role, "incident.reopenResolved", ctx)) ||
       (row.status === "closed" && can(user.role, "incident.reopenClosed", ctx)),
+    manageParticipants: open && can(user.role, "participants.manage", ctx),
+    join: open && !ctx.isParticipant && can(user.role, "incident.join", ctx),
+    createAction: can(user.role, "actions.create", ctx),
+    lead: can(user.role, "participants.manage", ctx),
+    editPostmortem:
+      (row.status === "resolved" || row.status === "closed") &&
+      can(user.role, "postmortem.edit", ctx),
+  };
+}
+
+/** Minimal incident facts + what `user` is in it. Used by coordination, actions and postmortem. */
+export interface IncidentContext {
+  id: string;
+  key: string;
+  title: string;
+  status: IncidentStatus;
+  severity: number;
+  permissionContext: PermissionContext;
+}
+
+export async function getIncidentContext(user: PublicUser, key: string): Promise<IncidentContext> {
+  const row = await loadByKey(db, key);
+  return {
+    id: row.id,
+    key: formatIncidentKey(row.number),
+    title: row.title,
+    status: row.status,
+    severity: row.severity,
+    permissionContext: accessFor(row, user),
   };
 }
 

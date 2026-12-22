@@ -4,6 +4,7 @@ export {
   closeIncident,
   declareIncident,
   getIncident,
+  getIncidentContext,
   getIncidentId,
   listIncidents,
   postNote,
@@ -12,6 +13,7 @@ export {
   resolveIncident,
 } from "./service/incident.service";
 export type {
+  IncidentContext,
   IncidentDetail,
   IncidentPermissions,
   IncidentSummary,

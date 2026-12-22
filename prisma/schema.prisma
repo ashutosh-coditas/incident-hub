@@ -64,6 +64,7 @@ enum TimelineEventType {
   note
   role_change
   action_created
+  action_updated
   action_completed
   action_dropped
   resolved

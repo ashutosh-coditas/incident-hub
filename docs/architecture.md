@@ -13,6 +13,7 @@ Inside a module: UI / API -> `service/` -> `domain/` (pure).
 - No circular dependencies. Allowed direction:
   - incidents -> services, identity, timeline
   - coordination, actions, postmortem, stakeholder -> incidents, timeline
+  - postmortem -> actions (follow-ups in the draft)
   - dashboard -> incidents, actions
   - ai-assist -> timeline, postmortem
   - timeline, identity, services -> shared only

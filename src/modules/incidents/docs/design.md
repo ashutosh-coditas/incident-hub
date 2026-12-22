@@ -12,7 +12,7 @@ Status: implemented (S2; lifecycle commands pulled forward from S5)
 - Optimistic concurrency: updates use `updateMany where version = <read version>` and bump `version`; a lost race returns 409 (proved with two parallel resolves).
 - Status change (PATCH) only moves among Investigating / Identified / Monitoring: skip forward or back one step. Resolved/Closed go through resolve/close/reopen.
 - Reopen returns the incident to Investigating and restarts the update clock.
-- Closing without a postmortem stores the skip reason on a postmortem row (the postmortem module will edit it in Phase 4).
+- Closing without a postmortem stores the skip reason on a postmortem row (the postmortem editor can replace it with a full postmortem).
 - `permissions` are returned with the incident so the UI shows only allowed controls; the server re-checks every call.
 
 ## Domain files

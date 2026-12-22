@@ -1,6 +1,5 @@
 # coordination - Plan
-Status: stub | Slice: S4 | Estimate: fill at slice start
+Status: done (Phase 4)
 
-Build order: commander rules (unit tests) -> participants service + DB constraint -> API -> people panel -> handover dialog.
-Risks: concurrent handovers (rely on DB constraint + transaction).
-Done when: COO Must requirements covered by tasks and test cases.
+Built: commander rules (unit tests) -> service with lock + P2002 handling -> API -> people panel.
+Outcome: concurrent handovers verified end to end (one 409, one 200, one commander).

@@ -42,6 +42,26 @@ export function describeEvent(event: EventLike): { label: string; text: string }
       const reason = str(p.reason);
       return { label, text: `Reopened from ${status(p.from)}${reason ? `: ${reason}` : ""}` };
     }
+    case "role_change": {
+      const name = str(p.name) || "Someone";
+      switch (str(p.action)) {
+        case "added":
+          return { label, text: `${name} added as ${str(p.role)}` };
+        case "joined":
+          return { label, text: `${name} joined as ${str(p.role)}` };
+        case "removed":
+          return { label, text: `${name} removed` };
+        case "left":
+          return { label, text: `${name} left` };
+        case "handover":
+          return {
+            label,
+            text: `${name} is now commander${p.addedToIncident ? " (added to the incident)" : ""}`,
+          };
+        default:
+          return { label, text: str(p.message) };
+      }
+    }
     default:
       return { label, text: str(p.message) || str(p.title) };
   }
