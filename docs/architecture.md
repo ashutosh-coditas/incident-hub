@@ -22,7 +22,7 @@ Inside a module: UI / API -> `service/` -> `domain/` (pure).
 ```
 src/modules/<name>/
   docs/        spec.md design.md plan.md tasks.md test-cases.md
-  domain/ service/ schemas/ components/ hooks/ tests/   (only what is needed)
+  domain/ service/ schemas/ components/ hooks/   (only what is needed; tests are co-located as *.test.ts)
   index.ts
 ```
 

@@ -1,0 +1,62 @@
+================================================================================
+SESSION   : 1
+PHASE     : 15 - Development Phase 2: identity and foundations (S1)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+BRANCH    : feat/s1-identity
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+proceed, complete all the phases one by one, use recommended suggestions for
+now, we will revisit everything at end; once done with a phase, if required push
+it and merge it to the repo. After each phase completion confirm with me.
+
+--------------------------------------------------------------------------------
+ASSISTANT (summary of work)
+--------------------------------------------------------------------------------
+Context: Phase 1 (scaffold) was squash-merged as PR #1.
+
+Phase 2 delivered:
+ - prisma/schema.prisma: full schema (users, services, incidents,
+   incident_services, participants, timeline_events, status_updates,
+   action_items, postmortems) + migration 20261222103049_init with hand-added
+   partial unique index (one active commander per incident) and a severity
+   1-4 CHECK. Incidents expose `number` (INC-nnn derived); timeline_events has a
+   `seq` bigserial used later as polling cursor.
+ - identity module:
+     domain/permissions.ts (can(role, action, ctx), table-driven tests),
+     domain/session-token.ts (jose HS256),
+     schemas, service/{password,user,auth,current-user},
+     components/{login-form,user-menu,user-admin-panel}, public index.ts.
+ - shared: lib/api.ts (apiRoute: same-origin check + error shape + parseJson),
+   lib/rate-limit.ts, ui/{app-shell,nav-links,select,theme-toggle}.
+ - API: POST /api/auth/login, POST /api/auth/logout, GET /api/me,
+   GET|POST /api/users, PATCH /api/users/:userId (admin only).
+ - Pages: /login, (app) layout with auth redirect, /dashboard placeholder,
+   /admin/users; / redirects to /dashboard.
+ - Seed: 4 demo users (password Demo1234!) + 6 services, idempotent.
+ - Docs: identity design/plan/tasks/spec/test-cases updated; module-index,
+   data-model, README, AGENTS.md, architecture and module-structure rule updated
+   (tests are co-located, not in tests/).
+
+Verification:
+ - pnpm lint OK, typecheck OK (fixed a zod default input/output type mismatch in
+   the create-user form), 81 unit tests passing, pnpm build OK.
+ - Manual API checks against a production server (all as expected):
+   401 unauthenticated; same generic message for wrong password and unknown
+   email; cookie HttpOnly + SameSite=lax (+Secure); no password hash in any
+   response; viewer and member get 403 on /api/users; duplicate email 409;
+   invalid body 422; admin cannot demote/deactivate self (409); deactivated user
+   cannot log in; cross-origin POST 403; logout clears session; rate limit
+   returns 429 after 10 bad attempts; page redirects for signed-out users and
+   non-admins.
+
+Notes:
+ - A deactivated "Temp Tester" user created during verification remains in the
+   local DB (cleanup was not approved); harmless, can be removed manually.
+ - The secret-guard hook regex over-match is still open (needs user approval).
+
+EXIT CRITERIA (plan): each role logs in; 401/403 correct; matrix tests pass -> MET.

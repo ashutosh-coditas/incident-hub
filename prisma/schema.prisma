@@ -1,6 +1,8 @@
-// IncidentHub Prisma schema.
-// Phase 1 (scaffold): connection + generator only. Models are added in Phase 2
-// (see docs/data-model.md).
+// IncidentHub Prisma schema (see docs/data-model.md).
+// Not expressible here (added by hand in the init migration):
+//  - partial unique index: one active commander per incident
+//  - CHECK constraint: severity between 1 and 4
+// The human-readable incident key is derived from `number` ("INC-001").
 
 generator client {
   provider = "prisma-client"
@@ -9,4 +11,223 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  member
+  viewer
+
+  @@map("user_role")
+}
+
+enum IncidentStatus {
+  investigating
+  identified
+  monitoring
+  resolved
+  closed
+
+  @@map("incident_status")
+}
+
+enum ParticipantRole {
+  commander
+  comms
+  responder
+  observer
+
+  @@map("participant_role")
+}
+
+enum ActionStatus {
+  open
+  in_progress
+  done
+  dropped
+
+  @@map("action_status")
+}
+
+enum ActionKind {
+  mitigation
+  follow_up
+
+  @@map("action_kind")
+}
+
+enum TimelineEventType {
+  incident_declared
+  status_change
+  severity_change
+  update
+  note
+  role_change
+  action_created
+  action_completed
+  action_dropped
+  resolved
+  closed
+  reopened
+  postmortem_event
+
+  @@map("timeline_event_type")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(member)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  declaredIncidents Incident[]      @relation("IncidentDeclaredBy")
+  participations    Participant[]
+  timelineEvents    TimelineEvent[]
+  statusUpdates     StatusUpdate[]
+  ownedActions      ActionItem[]    @relation("ActionOwner")
+  createdActions    ActionItem[]    @relation("ActionCreatedBy")
+
+  @@map("users")
+}
+
+model Service {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  owningTeam  String  @map("owning_team")
+  description String?
+  archived    Boolean @default(false)
+
+  incidents IncidentService[]
+
+  @@map("services")
+}
+
+model Incident {
+  id                String         @id @default(uuid())
+  number            Int            @unique @default(autoincrement())
+  title             String
+  description       String?
+  severity          Int
+  status            IncidentStatus @default(investigating)
+  declaredById      String         @map("declared_by_id")
+  declaredAt        DateTime       @default(now()) @map("declared_at") @db.Timestamptz(3)
+  resolvedAt        DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  closedAt          DateTime?      @map("closed_at") @db.Timestamptz(3)
+  resolutionSummary String?        @map("resolution_summary")
+  lastUpdateAt      DateTime?      @map("last_update_at") @db.Timestamptz(3)
+  nextUpdateDueAt   DateTime?      @map("next_update_due_at") @db.Timestamptz(3)
+  version           Int            @default(0)
+
+  declaredBy   User              @relation("IncidentDeclaredBy", fields: [declaredById], references: [id])
+  services     IncidentService[]
+  participants Participant[]
+  timeline     TimelineEvent[]
+  updates      StatusUpdate[]
+  actions      ActionItem[]
+  postmortem   Postmortem?
+
+  @@index([status, severity])
+  @@map("incidents")
+}
+
+model IncidentService {
+  incidentId String @map("incident_id")
+  serviceId  String @map("service_id")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id])
+
+  @@id([incidentId, serviceId])
+  @@map("incident_services")
+}
+
+model Participant {
+  id         String          @id @default(uuid())
+  incidentId String          @map("incident_id")
+  userId     String          @map("user_id")
+  role       ParticipantRole
+  joinedAt   DateTime        @default(now()) @map("joined_at") @db.Timestamptz(3)
+  leftAt     DateTime?       @map("left_at") @db.Timestamptz(3)
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@index([incidentId])
+  @@index([userId])
+  @@map("participants")
+}
+
+model TimelineEvent {
+  id         String            @id @default(uuid())
+  seq        BigInt            @unique @default(autoincrement())
+  incidentId String            @map("incident_id")
+  type       TimelineEventType
+  actorId    String?           @map("actor_id")
+  payload    Json              @default("{}")
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  actor    User?    @relation(fields: [actorId], references: [id])
+
+  @@index([incidentId, seq])
+  @@map("timeline_events")
+}
+
+model StatusUpdate {
+  id         String         @id @default(uuid())
+  incidentId String         @map("incident_id")
+  authorId   String         @map("author_id")
+  status     IncidentStatus
+  message    String
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id])
+
+  @@index([incidentId, createdAt])
+  @@map("status_updates")
+}
+
+model ActionItem {
+  id          String       @id @default(uuid())
+  incidentId  String       @map("incident_id")
+  title       String
+  ownerId     String       @map("owner_id")
+  createdById String       @map("created_by_id")
+  dueAt       DateTime?    @map("due_at") @db.Timestamptz(3)
+  status      ActionStatus @default(open)
+  kind        ActionKind   @default(mitigation)
+  dropReason  String?      @map("drop_reason")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(3)
+  version     Int          @default(0)
+
+  incident  Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  owner     User     @relation("ActionOwner", fields: [ownerId], references: [id])
+  createdBy User     @relation("ActionCreatedBy", fields: [createdById], references: [id])
+
+  @@index([ownerId, status])
+  @@index([incidentId])
+  @@map("action_items")
+}
+
+model Postmortem {
+  id            String   @id @default(uuid())
+  incidentId    String   @unique @map("incident_id")
+  summary       String   @default("")
+  impact        String   @default("")
+  rootCause     String   @default("") @map("root_cause")
+  wentWell      String   @default("") @map("went_well")
+  wentBadly     String   @default("") @map("went_badly")
+  followUps     String   @default("") @map("follow_ups")
+  aiGenerated   Boolean  @default(false) @map("ai_generated")
+  skippedReason String?  @map("skipped_reason")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@map("postmortems")
 }

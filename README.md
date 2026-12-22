@@ -2,7 +2,7 @@
 
 An incident command center for engineering teams: when production goes down, coordinate people, understand what's broken, communicate updates, track actions, and document what happened.
 
-> Status: playground and scaffold (Phase 1) complete; building module by module (see `docs/plan.md`).
+> Status: scaffold (Phase 1) and identity/foundations (Phase 2) complete; building module by module (see `docs/plan.md`).
 
 ## Problem
 When a production system goes down, engineering teams need to coordinate people, understand what's broken, communicate updates, track actions, and document what happened.
@@ -23,8 +23,12 @@ mise install                      # node + pnpm (versions pinned in mise.toml)
 cp .env.example .env              # then set SESSION_SECRET (openssl rand -base64 32)
 pnpm install                      # also generates the Prisma client
 pnpm db:up                        # Postgres on localhost:5433 via Docker Compose
+pnpm db:migrate                   # apply migrations
+pnpm db:seed                      # demo users and services (idempotent)
 pnpm dev                          # http://localhost:3000  (health: /api/health)
 ```
+
+Demo accounts (password `Demo1234!`): `admin@example.com` (admin), `commander@example.com` and `responder@example.com` (members), `viewer@example.com` (viewer).
 
 Other scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:down`.
 
