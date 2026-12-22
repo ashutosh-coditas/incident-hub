@@ -1,0 +1,12 @@
+---
+description: API route and service conventions
+globs: src/app/api/**,src/services/**
+alwaysApply: false
+---
+
+- Route handler order: auth guard -> Zod parse -> service call -> JSON response.
+- Error shape: `{ error: { code, message, fields? } }` with correct status (401/403/404/409/422).
+- Each mutation and its timeline event are written in ONE Prisma transaction.
+- Timeline is append-only: no update/delete code paths.
+- Timestamps are UTC and set by the server. Guard against double submits and use version checks for concurrent edits.
+- Timeline polling is cursor-based (`after=<cursor>`); paginate list endpoints.

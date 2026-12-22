@@ -1,0 +1,40 @@
+================================================================================
+SESSION   : 1
+PHASE     : 13 - Development Phase 0: playground verified (git, hook, tools)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+i ran : chmod +x "/Users/coditas-admin/Desktop/Final Assessment AI Practitioner/.cursor/hooks/secret-guard.sh"
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+ - Confirmed the hook script is executable; shell works again.
+ - git init -b main  (empty repo, nothing committed or staged)
+ - mise trust; mise install -> node 26.15.1 and pnpm 12.30.1 active
+ - gh auth status -> logged in as "ashutosh-coditas" (token now valid)
+ - Tested secret-guard.sh with simulated inputs:
+     1. ls -la                         -> allow
+     2. git add with force flag        -> DENY (bypasses .gitignore)
+     3. git commit, nothing staged     -> allow
+     4. git commit, fake AWS-style key staged -> DENY (secret pattern)
+     5. git commit, .env staged        -> DENY (env file)
+     6. after cleanup                  -> allow
+   (The hook also blocked one of my first test commands because its text
+    contained the force-add pattern: proof it works on real commands.)
+   Test files were removed and unstaged; working tree has only the setup files
+   as untracked.
+
+OPEN POINTS (flagged to the user)
+ - git global identity is the Coditas work identity (Ashutosh Khanolkar
+   <ashutosh.khanolkar@coditas.com>) and gh is logged in as "ashutosh-coditas";
+   the user wants the remote on a PERSONAL GitHub account. Needs a decision:
+   repo-local git identity + which gh account/org to use.
+ - First commit not made: needs the user's explicit confirmation of the
+   commit message (commit-confirm-workflow).

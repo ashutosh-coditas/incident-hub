@@ -1,0 +1,210 @@
+================================================================================
+SESSION   : 1
+PHASE     : 11 - Architecture and folder structure (modular, per-module docs)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+now lets talk about architecture and
+for the folder structure :
+it should be easy to read as per naming coinventions
+it should be segmentised and modular
+each module should have thir, design, plan md, task md, spec md, test case md
+skills where required
+md files where required
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Discussion only. Created this dump. No project changes.
+- Note: shell is still blocked by the secret-guard hook (script not executable,
+  fail closed). User still needs to run chmod +x on the hook script.
+
+
+================================================================================
+1. ARCHITECTURE STYLE: MODULAR MONOLITH (feature modules)
+================================================================================
+One Next.js app, one database, one deploy. Code is split into feature MODULES
+that each own their domain rules, services, schemas, UI and docs. Routes
+(src/app) are thin and only wire URLs to modules.
+
+Layers (dependency direction, top depends on bottom only):
+   src/app (routes)  ->  src/modules/*  ->  src/shared (ui, lib, config)
+Inside a module:  api/UI -> service -> domain (pure)  [+ schemas, db via prisma]
+
+Rules
+ - Modules expose a public API only through their index.ts; other modules import
+   from "@/modules/<name>" and never from its internals.
+ - domain/ is pure: no Prisma, no HTTP, no clock; fully unit tested.
+ - service/ owns transactions; every mutation writes its timeline event via the
+   timeline module in the SAME transaction.
+ - No circular dependencies. Allowed direction (examples):
+     incidents -> services, identity, timeline
+     coordination, actions, postmortem, stakeholder -> incidents, timeline
+     dashboard -> incidents, actions
+     ai-assist -> timeline, postmortem
+     timeline, identity, services -> shared only
+ - shared/ holds only cross-cutting code (db client, errors, time, tokens, UI kit).
+
+
+================================================================================
+2. MODULES (10) AND SLICE MAPPING
+================================================================================
+ identity       auth, session, guard, users admin, role matrix      (S1)
+ services       service catalog (name, owning team)                 (S2)
+ incidents      declare, lifecycle/state machine, list, detail      (S2)
+ timeline       append-only events, status updates, notes, overdue,
+                polling cursor                                      (S3)
+ coordination   participants, roles, commander handover            (S4)
+ actions        action items, my actions                            (S4)
+ postmortem     resolve summary, postmortem editor, Markdown export (S5)
+ dashboard      active/recent/my-actions overview, filters          (S6)
+ ai-assist      timeline summary, postmortem draft, fallback        (S7)
+ stakeholder    read-only plain-language incident page              (S7)
+(S0 scaffold + shared; S8 tests, polish, README, demo script)
+
+
+================================================================================
+3. PROPOSED FOLDER STRUCTURE
+================================================================================
+incident-hub (workspace root)
+ AGENTS.md  README.md  mise.toml  .env.example  .gitignore
+ conversations/                phase-by-phase dumps (exists)
+ docs/                         project-level docs (see section 5)
+ infra/                        docker-compose.yml (Postgres), later Dockerfile
+ prisma/                       schema.prisma, migrations/, seed/
+ src/
+   app/                        ROUTES ONLY (thin)
+     (auth)/login/
+     (app)/dashboard/  incidents/  incidents/[incidentId]/  actions/
+          services/  admin/users/
+     stakeholder/[incidentKey]/
+     api/                      route handlers, grouped per module
+   modules/
+     <module-name>/
+       docs/                   design.md  plan.md  tasks.md  spec.md  test-cases.md
+       domain/                 pure rules                 e.g. incident-state-machine.ts
+       service/                use-cases + transactions    e.g. incident.service.ts
+       schemas/                Zod                         e.g. incident.schema.ts
+       components/             UI                          e.g. IncidentHeader.tsx
+       hooks/                  client hooks                e.g. use-incident.ts
+       tests/                  unit tests                  e.g. incident-state-machine.test.ts
+       index.ts                public API of the module
+   shared/
+     ui/                       shadcn components, layout shell, badges
+     lib/                      db.ts, errors.ts, time.ts, logger.ts
+     config/                   env.ts, design-tokens.ts, constants.ts
+     types/
+ .cursor/
+   rules/                      security, domain-rules, api-routes, ui-design, testing
+   hooks/                      secret-guard.sh
+   skills/                     (see section 6)
+ .github/                      pull_request_template.md
+
+Only the folders a module actually needs are created (e.g. services has no
+hooks/). Empty folders are not created.
+
+
+================================================================================
+4. NAMING CONVENTIONS
+================================================================================
+ Folders / modules / non-component files : kebab-case
+     incident-state-machine.ts, use-incident.ts, test-cases.md
+ React components                        : PascalCase.tsx  (IncidentHeader.tsx)
+ File suffix tells the role              : .service.ts, .schema.ts, .test.ts,
+                                           .route.ts (if used), .tokens.ts
+ Functions / variables                   : camelCase;  types / classes: PascalCase
+ Constants / env vars                    : UPPER_SNAKE_CASE
+ DB tables / columns                     : snake_case, plural tables
+                                           (incident_services, timeline_events)
+ Prisma models                           : PascalCase singular (TimelineEvent)
+ API paths                               : kebab-case, plural nouns
+                                           (/api/incidents/:id/timeline)
+ Incident keys                           : INC-001 (zero-padded counter)
+ Branches / commits                      : feat/s3-timeline, Conventional Commits
+ Module doc files (fixed names)          : spec.md, design.md, plan.md, tasks.md,
+                                           test-cases.md
+ Requirement IDs                         : <MODULE>-REQ-01 (e.g. INC-REQ-03),
+                                           tasks and test cases reference them,
+                                           e.g. TC: INC-TC-05 -> covers INC-REQ-03
+
+
+================================================================================
+5. PER-MODULE DOCUMENTS (5 files) - what each contains (kept short)
+================================================================================
+ spec.md        WHAT: purpose, user stories, numbered requirements (IDs),
+                business rules, acceptance criteria, in/out of scope.
+ design.md      HOW: screens/UX notes, components, data tables used, API
+                endpoints, key flows, dependencies on other modules, decisions.
+ plan.md        WHEN/ORDER: slice, approach, build order, risks, estimate,
+                dependencies, definition of done for the module.
+ tasks.md       Checkbox task list with IDs, linked to requirement IDs and
+                status (todo / doing / done).
+ test-cases.md  Table: ID, requirement, scenario, steps, expected, type (unit /
+                manual), status. Mirrors the QA view of phase 8.
+Traceability chain: requirement (spec) -> task -> test case.
+Honest trade-off: 10 modules x 5 files = 50 markdown files. To protect the short
+time window each file starts as a short template and is filled when the module's
+slice starts; spec.md and test-cases.md can be pre-filled now from the BA and QA
+phases because that content already exists.
+
+Project-level docs (docs/):
+ architecture.md     this architecture, layers, dependency rules
+ conventions.md      naming, folder rules, code style (short)
+ data-model.md       tables and relations (from phase 7)
+ api-catalog.md      endpoint list (from phase 7), updated as built
+ permissions.md      role x action matrix (single source for domain/permissions)
+ glossary.md         incident, severity, commander, postmortem, etc.
+ module-index.md     table of modules, slice, status, owner doc links
+ demo-script.md      the 5-minute demo (from phase 8)
+ decisions.md        short ADR log (stack, polling, auth, ... with dates)
+ templates/module/   the 5 doc templates used for every module
+
+
+================================================================================
+6. SKILLS AND MD FILES (only where really useful)
+================================================================================
+Skill candidate (one only, to avoid extra steps):
+ new-module : scaffolds src/modules/<name>/ with only the needed subfolders plus
+              the 5 doc files from docs/templates/module/, and adds a row to
+              docs/module-index.md. Used about 10 times, so it removes real
+              repetition and enforces naming.
+No other skills for now (earlier decision: keep automation minimal).
+MD files kept: AGENTS.md (updated with structure + naming), README.md, the
+docs/ files above, rules updates (a module-structure rule for src/modules/**).
+
+
+================================================================================
+7. USER ANSWERS (asked one by one) - FINAL DECISIONS
+================================================================================
+ 1. Module docs location -> inside each module: src/modules/<name>/docs/
+ 2. Doc creation timing  -> hybrid: stubs for all 10 modules now; spec.md and
+                            test-cases.md pre-filled now from BA/QA phases;
+                            design.md, plan.md, tasks.md filled when each slice
+                            starts
+ 3. Module list          -> all 10 modules kept
+ 4. new-module skill     -> YES (.cursor/skills/new-module/SKILL.md)
+ 5. AGENTS.md + rule     -> YES: update AGENTS.md (structure + naming) and add
+                            .cursor/rules/module-structure.mdc (src/modules/**)
+
+
+================================================================================
+8. WHAT WILL BE CREATED ON APPROVAL (nothing created yet)
+================================================================================
+ - docs/: architecture.md, conventions.md, data-model.md, api-catalog.md,
+          permissions.md, glossary.md, module-index.md, demo-script.md,
+          decisions.md, templates/module/{spec,design,plan,tasks,test-cases}.md
+ - src/modules/<10 modules>/docs/{spec,design,plan,tasks,test-cases}.md
+   (spec + test-cases pre-filled; others templated)
+ - .cursor/skills/new-module/SKILL.md
+ - .cursor/rules/module-structure.mdc
+ - AGENTS.md updated (structure, naming)
+ - Blocked until the user runs chmod +x on .cursor/hooks/secret-guard.sh only
+   for shell steps (git init, hook test, mise trust); file writing is not blocked.
+
+STATUS: waiting for the user's go-ahead to create the structure and docs.

@@ -1,0 +1,239 @@
+================================================================================
+SESSION   : 1
+PHASE     : 5 - Problem statement analysis (BA / Developer / QA views)
+            (project phase P2: problem statement analysis)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+Prblem statement :
+Create a product to solve this problem statement:
+When a production system goes down, engineering teams need to coordinate people, understand what's broken, communicate updates, track actions, and document what happened.
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Analysis only. Created this dump file. No project or setup changes made.
+
+
+--------------------------------------------------------------------------------
+PROBLEM DECOMPOSITION
+--------------------------------------------------------------------------------
+This is an incident management / "war room" product. The statement names five
+needs, which become the product's five pillars:
+  1. Coordinate people   -> who is involved, who owns what, who leads
+  2. Understand what's broken -> impact, affected services, current status
+  3. Communicate updates -> timely, consistent updates to responders and
+                            stakeholders
+  4. Track actions       -> mitigation steps and follow-ups with owners
+  5. Document what happened -> timeline and postmortem
+
+Incident lifecycle the product must support:
+  Declare -> Investigate -> Identify cause -> Mitigate/Monitor -> Resolve ->
+  Postmortem -> Close
+
+Today's pain (why this product exists): chat threads are scattered, nobody is
+sure who is in charge, status updates go stale, action items get lost, and
+postmortems are written from memory days later.
+
+
+--------------------------------------------------------------------------------
+BA / PRODUCT VIEW
+--------------------------------------------------------------------------------
+Personas
+- Incident Commander (IC): runs the incident, assigns people, owns decisions and
+  the update cadence.
+- Responder (engineer): investigates and fixes, posts findings, owns actions.
+- Communications lead / stakeholder (support, management): needs clear,
+  plain-language status without joining the war room. Read-only.
+- Reporter: anyone who notices a problem and declares an incident.
+- Admin: manages users and the service list.
+
+Success measures
+- Time to declare an incident: under ~30 seconds.
+- Anyone can see current status, owner and impact in one glance.
+- Zero lost actions; timeline auto-captured.
+- Postmortem draft ready at the click of a button.
+- (Later metrics: time to acknowledge, time to resolve, update freshness.)
+
+MVP must-haves (mapped to the five pillars)
+ 1. Declare incident: title, severity (SEV1-SEV4), affected service(s),
+    description. Creates the incident and starts the timeline.
+ 2. Coordinate: assign roles (Incident Commander, Communications lead),
+    add/remove responders, see who is involved.
+ 3. Understand: simple service list (name, owning team); incident shows impacted
+    services, severity and status (Investigating / Identified / Monitoring /
+    Resolved).
+ 4. Communicate: post status updates (with a template); stakeholder-friendly
+    read-only incident view; "update overdue" indicator based on severity.
+ 5. Track actions: action items with owner, due date, status; separate
+    "mitigation now" from "follow-up later".
+ 6. Document: append-only timeline (every status change, update, note, role
+    change, action) and a postmortem generated from the timeline (summary,
+    impact, root cause, what went well/badly, follow-ups), exportable as
+    Markdown.
+ 7. Dashboard: active incidents, my open actions, recent resolved.
+
+Nice-to-have (only if time allows)
+- AI assistance: summarize the timeline for stakeholders, draft the postmortem.
+  (This is an "AI Practitioner" assessment, so one well-scoped AI feature may be
+  valued. It must degrade gracefully when no API key is set.)
+- Real-time updates (live feed), Slack/Teams notification, on-call paging,
+  public status page, runbook links, MTTA/MTTR charts, search across past
+  incidents.
+
+Out of scope for MVP
+- Real monitoring/alert integrations, real paging, SSO, multi-tenant billing,
+  mobile native app, complex dependency maps.
+
+Gaps and ambiguities in the statement (need a decision)
+ 1. Who is the user: one engineering org (single tenant)? Assume yes.
+ 2. Is this a demo/assessment build or something to deploy? Affects effort on
+    auth, hosting and polish.
+ 3. Is an AI component expected, or is a conventional product enough?
+ 4. Integrations (Slack, PagerDuty, monitoring): expected or out?
+ 5. Real-time: must the feed update live, or is refresh/polling acceptable?
+ 6. Who can declare, change severity, resolve, or close? (Permissions.)
+ 7. Is the audience for updates internal only, or also customers?
+ 8. How are responders identified: pick from a user list (needs login) or free
+    text names?
+
+
+--------------------------------------------------------------------------------
+DEVELOPER VIEW
+--------------------------------------------------------------------------------
+Core entities
+- User (name, email, role: admin | member | viewer)
+- Service (name, owning team, description)
+- Incident (title, severity, status, description, declared by, declared at,
+  resolved at, summary)
+- IncidentService (impacted services of an incident)
+- Participant (incident, user, role: commander | comms | responder | observer)
+- TimelineEvent (incident, type, actor, timestamp, payload) - append-only
+- StatusUpdate (incident, author, status, message, audience)
+- ActionItem (incident, title, owner, due, status, kind: mitigation | follow-up)
+- Postmortem (incident, sections, status draft | published)
+
+State machine
+  DECLARED/INVESTIGATING -> IDENTIFIED -> MONITORING -> RESOLVED -> CLOSED
+  (reopen allowed from RESOLVED; postmortem written between RESOLVED and CLOSED)
+
+Business rules (enforced on the server)
+- Exactly one Incident Commander at any time; the declarer is IC by default,
+  handover is an explicit, logged action.
+- Timeline is append-only; timestamps are set by the server.
+- Every change creates a timeline event (status, severity, roles, updates,
+  actions).
+- Resolving requires a short resolution summary.
+- Postmortem can be started only after RESOLVED; closing requires the postmortem
+  to be published or an explicit "skipped" reason.
+- Update-overdue thresholds by severity (for example SEV1: 15 min, SEV2: 30 min,
+  SEV3: 60 min).
+- Action items need an owner; overdue items are highlighted.
+- Role checks: viewers read only; only IC/admin change severity or resolve.
+
+Technical considerations (stack NOT chosen; choose against these criteria)
+- Fast to build and demo; one-command local run; seed data with a realistic
+  fake incident so the demo shows the full lifecycle.
+- Relational data with an append-only event log; simple migrations.
+- Live feel: polling or server-sent events are enough for MVP; websockets only
+  if cheap.
+- The tool must stay up when everything else is down: few dependencies, simple
+  deploy, no reliance on the systems it tracks.
+- Mobile-friendly UI (responders are often on phones, at night).
+- Pluggable AI provider behind one interface, with a no-key fallback.
+- Input validation, auth, password hashing, RBAC, rate limiting on writes,
+  Markdown rendering sanitized.
+
+Risks
+- Over-scoping (integrations, paging, analytics): cut aggressively.
+- Real-time complexity: use polling first.
+- AI feature fragility: keep it optional and isolated.
+- Polish vs. function trade-off under the time limit.
+
+
+--------------------------------------------------------------------------------
+QA / TESTER VIEW
+--------------------------------------------------------------------------------
+Acceptance criteria (summary)
+- A user declares an incident in a few steps; it appears on the dashboard
+  immediately with correct severity and status.
+- Every action (status, update, role, action item) appears in the timeline in
+  order, with who and when.
+- Stakeholder read-only view shows the latest update and status, no controls.
+- Resolving captures a summary; postmortem draft is generated and exportable.
+- Permissions are enforced on the server, not just hidden in the UI.
+
+Key test scenarios
+- Happy path: declare -> assign IC -> add responders -> post updates -> add and
+  complete actions -> resolve -> postmortem -> close.
+- State errors: resolve twice, close before resolve, update a closed incident,
+  reopen rules, invalid status jump.
+- Roles: two ICs, remove the only IC, commander handover, viewer attempts a
+  write, non-participant edits an action, unauthenticated API call.
+- Validation: empty title, invalid severity, huge text, past/invalid due date,
+  Markdown/HTML/script injection in updates and notes.
+- Concurrency: two people post updates at once, two people resolve at once,
+  double-click on submit (no duplicate events), stale page editing.
+- Time: timeline ordering with equal timestamps, timezone display, overdue-update
+  indicator accuracy, incident lasting past midnight.
+- Data: timeline cannot be edited or deleted; deleted users do not break
+  history; export contains all events.
+- AI feature: works with a key, falls back cleanly without a key, does not leak
+  secrets or personal data, output is editable before publishing.
+- Usability: phone-size layout, keyboard use, slow network, empty states.
+- Security: privilege escalation, IDOR (opening another incident by ID),
+  XSS in rendered updates, secrets pasted into notes (warn the user).
+
+
+--------------------------------------------------------------------------------
+CROSS-CUTTING ASPECTS
+--------------------------------------------------------------------------------
+- Reliability: the incident tool must be simpler and more available than the
+  systems it supports.
+- Auditability: immutable timeline is the source of truth for the postmortem.
+- Blameless culture: wording and templates avoid blaming individuals.
+- Security and privacy: access control, no secrets in notes, retention.
+- Speed under stress: minimal fields to declare, big clear status, keyboard and
+  mobile friendly.
+- Extensibility: keep integrations (chat, paging, monitoring, AI) behind
+  interfaces so they can be added later without redesign.
+
+
+--------------------------------------------------------------------------------
+PROPOSED DECISIONS (defaults, to confirm or change in project phase P3)
+--------------------------------------------------------------------------------
+ 1. Product: an incident command center for one engineering org (single tenant).
+ 2. Scope: the 7 MVP must-haves above, built as thin vertical slices.
+ 3. Roles: admin, member, viewer (account level); commander, comms, responder,
+    observer (per incident).
+ 4. Real-time: polling or SSE, no websockets in MVP.
+ 5. Integrations: none in MVP; design interfaces for notifications and AI only.
+ 6. AI: one optional feature (timeline summary + postmortem draft) behind a
+    provider interface with a no-key fallback.
+ 7. Stakeholder access: logged-in viewer role; no public status page in MVP.
+ 8. Auth: simple email + password with seeded demo users; no SSO.
+ 9. Demo: seed data with a realistic resolved incident and one active incident.
+10. Delivery order: auth/roles -> service list -> declare incident -> timeline
+    -> status updates and roles -> action items -> resolve + postmortem ->
+    dashboard -> optional AI -> polish.
+11. Stack, tool pinning, hosting: decide in P3 against the technical criteria.
+
+
+--------------------------------------------------------------------------------
+STATUS
+--------------------------------------------------------------------------------
+USER CONFIRMED (via questions):
+- AI feature: YES, include one optional AI feature (timeline summary and
+  postmortem draft) with a no-key fallback.
+- Real-time: polling / auto-refresh is fine.
+- Auth: email + password with seeded demo users.
+All other proposed decisions stay as defaults until the user changes them.
+
+Waiting for the user to approve moving to project phase P3 (finalize critical
+and important factors, including stack, tooling and the lean playground setup).

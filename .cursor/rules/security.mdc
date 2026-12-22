@@ -1,0 +1,11 @@
+---
+description: Security basics for IncidentHub
+alwaysApply: true
+---
+
+- Never commit secrets or `.env`; read config from environment variables only.
+- Validate every input with Zod on the server; never trust client data.
+- Enforce permissions on the server for every endpoint (guard), not only in the UI.
+- Hash passwords with bcrypt; never return hashes; session cookie is HTTP-only + SameSite.
+- Sanitize anything rendered from user text (updates, notes, postmortem Markdown); no raw HTML.
+- Do not log secrets or personal data. The AI API key stays server-side.

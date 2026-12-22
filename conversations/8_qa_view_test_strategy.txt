@@ -1,0 +1,253 @@
+================================================================================
+SESSION   : 1
+PHASE     : 8 - QA view: test strategy, acceptance criteria, scenarios, demo
+            (project phase P3: finalizing critical and important factors)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+proceed with QA virew
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Analysis only. Created this dump file. No project changes.
+
+
+================================================================================
+1. QA APPROACH (fits: short window, unit tests only, Next.js + Postgres)
+================================================================================
+Risk-based testing: test the most damaging failures first.
+ Highest risk: wrong permissions, broken state transitions, lost/duplicate
+ timeline events, double commander, wrong overdue logic, XSS, AI breaking the
+ flow.
+Layers
+ 1. Automated unit tests (Vitest) on pure domain logic - mandatory:
+      state machine, permissions matrix, overdue calculator, severity cadence,
+      commander uniqueness rules, postmortem builder, AI fallback formatter,
+      Zod schemas.
+ 2. Manual test pass per slice using the checklists below (cheap, fast).
+ 3. Final manual regression: the demo script run end to end, in dark and light
+    theme, on desktop and phone width.
+ 4. Optional later: Playwright happy path; API tests against a test database.
+Environments: local Postgres in Docker; a separate test database for automated
+tests; seed data resets with one command.
+Defect handling: severity S1 blocker (cannot demo, data loss, security hole),
+S2 major (feature wrong), S3 minor (cosmetic). Fix S1 and S2 before moving on.
+
+
+================================================================================
+2. DEFINITION OF DONE (per slice / feature)
+================================================================================
+ - UI, API and DB work end to end for the slice.
+ - Inputs validated on the server (Zod); error states shown to the user.
+ - Permissions enforced on the server for that feature.
+ - Timeline event written for every state change.
+ - Unit tests for any new business rule pass; lint and typecheck pass.
+ - Checked at phone width and in both themes.
+ - Seed data still loads; demo path not broken.
+
+
+================================================================================
+3. ACCEPTANCE CRITERIA BY CORE FEATURE (testable statements)
+================================================================================
+M1 Auth and roles
+ - Valid login opens the dashboard; wrong password shows a generic error.
+ - Logged-out users are redirected to login; API returns 401.
+ - Viewer cannot see or call any write action (UI hidden AND API returns 403).
+M2 Declare incident
+ - Title, severity and at least one service are required; other fields optional.
+ - Declarer becomes commander; incident gets a key (INC-001...) and the first
+   timeline event; next-update-due is set from severity.
+M3 Lifecycle
+ - Only valid transitions are accepted (Investigating -> Identified ->
+   Monitoring -> Resolved -> Closed; reopen from Resolved).
+ - Each transition adds a timeline event with actor and time.
+M4 Coordination
+ - Exactly one active commander; handover moves the role and logs it.
+ - Removing the only commander is blocked unless handing over.
+ - Participants list shows each person's role.
+M5 Status updates
+ - Posting an update records status + message, refreshes "last update" and
+   resets next-update-due.
+ - Overdue badge appears when now > due time, with text and colour.
+M6 Action items
+ - Needs title and owner; due date optional but not in the past on create.
+ - Status flow Open -> In progress -> Done; Dropped requires a reason.
+ - "My actions" lists only my open items, overdue highlighted.
+M7 Timeline
+ - Shows every event in order, newest/oldest toggle, never editable.
+ - New events from other users appear within one polling interval.
+M8 Resolve and postmortem
+ - Resolve requires a summary and records resolved time.
+ - Postmortem pre-fills impact/timeline from events; editable; Markdown export
+   downloads a file containing all sections.
+ - Close requires postmortem content or an explicit skip reason.
+M9 Dashboard
+ - Active incidents sorted by severity then age; counts match the list.
+ - Resolved incidents leave the active section.
+M10 Services
+ - Admin can add/edit services; members can only select them.
+S1 AI assist
+ - With a key: returns a draft marked "AI draft", editable before saving.
+ - Without a key or on timeout/error: fallback draft is produced, no crash.
+S2 Stakeholder view
+ - Read-only, shows status, severity, impact, latest update, next update time.
+
+
+================================================================================
+4. TEST SCENARIOS
+================================================================================
+A. Happy path (the demo flow)
+   Login as member -> declare SEV2 -> add responders -> post update ->
+   create actions -> status to Identified -> complete mitigation -> Monitoring
+   -> Resolve with summary -> generate postmortem -> export -> Close.
+
+B. Negative / state errors
+   - Resolve twice; close before resolve; post update on a closed incident.
+   - Skip a status (Investigating -> Monitoring) -> rejected or allowed per
+     rule; behaviour must match the state machine.
+   - Resolve with empty summary; close with no postmortem and no skip reason.
+   - Reopen from Closed (not allowed unless admin).
+
+C. Roles and permissions (server-side)
+   - Viewer calls write endpoints -> 403.
+   - Member who is not commander tries to resolve/change severity -> 403.
+   - Non-admin opens admin pages or APIs -> 403.
+   - Unauthenticated calls -> 401. Expired session -> redirect to login.
+   - Opening /incidents/<other id> works only if allowed; unknown id -> 404.
+   - Commander handover to a non-participant -> blocked or auto-joins (decide
+     and test one).
+
+D. Validation and security
+   - Empty/oversized title, description, notes (limits enforced).
+   - Invalid severity/status values, bad dates, malformed JSON.
+   - XSS: <script>, <img onerror>, javascript: links in updates, notes,
+     postmortem Markdown -> rendered inert.
+   - SQL injection strings in search/filter -> no effect (ORM parameterized).
+   - Login brute force -> rate limited; password hashes never returned.
+   - Secrets warning shown in the composer; no secrets in logs.
+   - CSRF: cross-site POST without token is rejected.
+
+E. Concurrency and duplicates
+   - Double-click Declare/Post update -> only one record.
+   - Two users resolve at the same time -> one succeeds, one gets a clear error.
+   - Two users hand over commander simultaneously -> still exactly one
+     commander (DB constraint).
+   - Edit stale action (changed by someone else) -> conflict message.
+
+F. Time
+   - Overdue calculation per severity (15/30/60 min; SEV4 none).
+   - Boundary: exactly at due time; just before/after.
+   - Incident spanning midnight; timezone display vs stored UTC.
+   - Events with identical timestamps keep a stable order.
+
+G. Data integrity
+   - Timeline has no edit/delete path in UI or API.
+   - Every mutation and its timeline event commit together (simulate failure ->
+     neither is saved).
+   - Deactivated/removed user's name still shows in history.
+   - Postmortem export matches stored content.
+
+H. Polling / live feel
+   - Second browser sees new update within the polling interval.
+   - Polling pauses gracefully when offline and recovers; no duplicate events
+     on resume (cursor-based).
+
+I. AI feature
+   - Key present: success, slow response (timeout), error response, empty
+     timeline.
+   - Key absent: fallback works and is labelled.
+   - Prompt contains only timeline text; key never reaches the browser.
+
+J. Usability and accessibility
+   - Phone width (360px): header, composer, tabs usable; no horizontal scroll.
+   - Keyboard only: declare, post update, change status.
+   - Contrast OK in both themes; status always has a text label.
+   - Empty states (no incidents, no actions) explain the next step.
+   - Loading and error states on every data screen.
+
+K. Performance sanity
+   - 200 incidents / 500 timeline events seeded: lists paginate, incident page
+     loads under ~1 s locally, polling requests are small.
+
+
+================================================================================
+5. UNIT TEST TARGETS (automated, Vitest)
+================================================================================
+ domain/stateMachine   : allowed/blocked transitions, reopen rule
+ domain/permissions    : role x action matrix (table-driven)
+ domain/overdue        : cadence per severity, boundaries
+ domain/commander      : handover, remove-only-commander, one active
+ domain/postmortem     : builds sections from sample timeline
+ domain/ai-fallback    : deterministic summary from sample timeline
+ schemas (Zod)         : valid/invalid inputs for declare, update, action,
+                         postmortem
+ utils                 : relative time, key generator (INC-001)
+Target: all business rules covered, not a coverage percentage.
+
+
+================================================================================
+6. SEED DATA AND DEMO SCRIPT
+================================================================================
+Seed: users (admin, commander-type member, responder member, viewer), 6
+services, one ACTIVE SEV2 incident with timeline, actions and an overdue
+update, one RESOLVED incident with a postmortem, one CLOSED incident.
+Demo script (about 5 minutes):
+ 1. Dashboard shows the active incident and the overdue flag.
+ 2. Declare a new SEV1 in under 30 s.
+ 3. Add responders, hand over commander, post an update from a phone-width view.
+ 4. Create and complete actions; watch the timeline fill live in a second tab.
+ 5. Resolve, generate postmortem (AI draft), export Markdown, close.
+ 6. Show viewer account blocked from writes; show stakeholder view.
+ 7. Toggle dark/light.
+
+
+================================================================================
+7. EXIT CRITERIA / RELEASE CHECKLIST
+================================================================================
+ [ ] All S1/S2 defects fixed; unit tests, lint, typecheck green
+ [ ] Demo script passes twice from a fresh seed
+ [ ] Permissions matrix verified on the API, not just the UI
+ [ ] XSS and validation checks done on all free-text fields
+ [ ] No secrets in the repo; .env.example present
+ [ ] README: setup, scripts, demo accounts, known limitations
+ [ ] Known gaps listed honestly (no integrations, polling not realtime)
+
+
+================================================================================
+8. QA RISKS AND MITIGATIONS
+================================================================================
+ - Limited time -> test by risk; automate only business rules; manual rest.
+ - Unit-only automation misses integration bugs -> run the demo script after
+   every slice; add one Playwright test if time remains.
+ - Polling race conditions -> cursor-based timeline fetch; test with two tabs.
+ - AI variance -> always editable draft, fallback path tested.
+
+
+================================================================================
+9. USER ANSWERS (asked one by one) - FINAL DECISIONS
+================================================================================
+ Q1 Status flow     -> commander may skip forward and go back one step
+                       (Closed still needs resolve first; closing rules apply)
+ Q2 Handover        -> new commander not yet a participant is auto-added and
+                       becomes commander (event logged)
+ Q3 Reopen          -> commander can reopen Resolved; only admin can reopen
+                       Closed
+
+ Test impact: state machine unit tests must cover skip-forward, back-one-step,
+ resolved->reopen (commander), closed->reopen (admin only); handover test covers
+ auto-join.
+
+
+================================================================================
+STATUS
+================================================================================
+QA view finalized. P3 (critical and important factors) is complete across BA,
+Developer and QA views. Next: P1 playground setup and scaffold, then P4 coding,
+each waiting for user approval.

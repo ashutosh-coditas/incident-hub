@@ -1,0 +1,127 @@
+================================================================================
+SESSION   : 1
+PHASE     : 12 - Structure and module docs created; phase-wise development plan
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+proceed
+
+After this divide our plan in phases as per developer perspective and overall completeness
+starting from adding boiler plate
+deciding structures, skills setups
+to hopping into actual code base touch
+craete phase wise plan and then we will go and complete phaese wise develomemnnt
+make it quick
+keep it compact, but also take care that all main fetures are covered
+confirm with me first
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+Created (file writes only; shell is still blocked by the secret-guard hook,
+which is missing its executable bit):
+ - docs/: architecture.md, conventions.md, data-model.md, api-catalog.md,
+          permissions.md, glossary.md, module-index.md, demo-script.md,
+          decisions.md, templates/module/{spec,design,plan,tasks,test-cases}.md
+ - src/modules/<10 modules>/docs/{spec,design,plan,tasks,test-cases}.md
+   (spec.md and test-cases.md filled from the BA/QA phases; design/plan/tasks are
+    short stubs to fill at each slice start)
+     identity IDN, services SVC, incidents INC, timeline TML, coordination COO,
+     actions ACT, postmortem PMT, dashboard DSH, ai-assist AIA, stakeholder STK
+ - .cursor/skills/new-module/SKILL.md
+ - .cursor/rules/module-structure.mdc
+ - AGENTS.md updated (architecture/layout, naming)
+ Nothing committed. git is not initialised yet (blocked).
+
+
+--------------------------------------------------------------------------------
+PROPOSED PHASE-WISE DEVELOPMENT PLAN (awaiting user confirmation)
+--------------------------------------------------------------------------------
+Mapping to the user's 4 initial phases: P1 setup, P2 analysis, P3 decisions are
+done; P4 "codebase writing" is split below into Phases 0-6.
+
+PHASE 0 - Finish the playground (about 15 min)
+  Do: user runs chmod +x on the hook; git init -b main; test secret-guard
+      (safe command allowed, staged fake key blocked); mise trust + install
+      node/pnpm; gh auth refresh; create personal GitHub repo + remote.
+  Exit: hook verified, git ready, first commit of setup files (after approval).
+
+PHASE 1 - Boilerplate scaffold (S0, about 45-60 min)
+  Do: Next.js (TS strict, Tailwind, ESLint, src dir, pnpm); shadcn/ui init +
+      base components; Prettier; Vitest; Zod, React Hook Form, TanStack Query;
+      Prisma init + infra/docker-compose.yml (Postgres); env validation +
+      .env; shared/ (db client, errors, time, design tokens, theme provider,
+      dark default); /api/health; package scripts (dev, build, lint, typecheck,
+      test, db:migrate, db:seed).
+  Exit: pnpm dev runs, DB connects, lint + typecheck + test green.
+
+PHASE 2 - Foundations (S1, about 1.5-2 h)
+  Modules: identity (+ shared app shell)
+  Do: full Prisma schema + first migration (all tables from data-model.md);
+      base seed (users, services); identity (hashing, session, guard,
+      permissions matrix with unit tests, login, admin users); app shell
+      (sidebar, top bar, theme toggle, mobile tabs).
+  Exit: log in as each role; guard returns 401/403 correctly; matrix tests pass.
+
+PHASE 3 - Core incident flow (S2 + S3, about 3-4 h)
+  Modules: services, incidents, timeline
+  Do: services CRUD + picker; incidents (state machine with unit tests,
+      declare, list, detail header); timeline (recordEvent in same transaction,
+      status updates, notes, overdue calculator with unit tests, cursor
+      polling, composer with templates + secrets warning).
+  Exit: declare an incident, post updates, see live feed and overdue flag.
+
+PHASE 4 - Collaboration and closure (S4 + S5, about 3-4 h)
+  Modules: coordination, actions, postmortem (+ lifecycle finish)
+  Do: participants + roles + commander handover (DB unique index, unit tests);
+      action items + My actions; resolve (summary), close gate, reopen rules;
+      postmortem builder, editor, Markdown export.
+  Exit: full lifecycle works end to end (declare -> resolve -> postmortem ->
+        close) with correct permissions.
+
+PHASE 5 - Overview and extras (S6 + S7, about 2-3 h)
+  Modules: dashboard, stakeholder, ai-assist
+  Do: dashboard (active, my actions, recent, counters, search/filters);
+      stakeholder read-only page; AI provider interface + fallback + one real
+      provider, "AI draft" buttons.
+  Exit: dashboard accurate; stakeholder page has no writes; AI works with and
+        without a key.
+
+PHASE 6 - Harden and ship (S8, about 2 h)
+  Do: finish unit tests for all domain rules; run the QA scenario checklist and
+      the demo script from a fresh seed; XSS/permissions/validation pass;
+      polish (empty/error/loading states, phone width, both themes, a11y);
+      realistic demo seed; README with setup, demo accounts, limitations;
+      optional deploy (Vercel + Neon/Supabase or Docker).
+  Exit: release checklist (docs/ + phase 8 QA view) all ticked.
+
+Rules for every phase
+ - One branch per phase/slice (feat/sN-...), small PRs, squash merge,
+   Conventional Commits, always confirm before commit/push/PR.
+ - Per module at slice start: fill design/plan/tasks; at the end: tick tasks,
+   update test-case statuses and module-index status.
+ - Save a conversation dump after each phase.
+ - If a phase runs 50% over its estimate: cut scope (cut order: AI assist,
+   stakeholder view, filters/search, update templates, reopen).
+
+Coverage check (all main features mapped)
+ auth/roles -> P2 | services, declare, lifecycle -> P3 | updates, timeline,
+ overdue, polling -> P3 | roles/handover, actions -> P4 | resolve, postmortem,
+ export, close -> P4 | dashboard, filters -> P5 | stakeholder, AI -> P5 |
+ tests, polish, demo, README -> P6.
+ Total estimate about 12-16 h of focused work, to be adjusted to the user's
+ actual time window.
+
+
+--------------------------------------------------------------------------------
+STATUS
+--------------------------------------------------------------------------------
+USER APPROVED the plan as is (Phases 0-6). Saved as docs/plan.md.
+Pending blocker: the user must run chmod +x on .cursor/hooks/secret-guard.sh
+before any shell step (Phase 0 starts right after).

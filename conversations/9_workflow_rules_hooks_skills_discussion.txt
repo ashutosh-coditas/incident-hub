@@ -1,0 +1,212 @@
+================================================================================
+SESSION   : 1
+PHASE     : 9 - Workflow design: branching, PRs, rules, hooks, skills, practices
+            (discussion first; nothing is created until approved)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+wait
+so, from all the context that we have till now and what we did , 
+now i want to dicuss and setup few rules (just for example PR and branching strategies etc etc), skills, hooks or best prasctises we can utilize to make devlopment efficient, consistent, easy and optimised
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Read the user's commit-confirm-workflow skill and the create-hook skill so the
+  proposals match them. Created this dump file. No project changes.
+- Constraint from the user's commit skill: show commit title/body/PR text and
+  wait for explicit confirmation before any commit/push/PR; never add Cursor or
+  AI attribution (no Co-authored-by trailer); check `git log -1 --format=%B`
+  after each commit. Its title format "COM-XXXX: ..." is for the work Jira repos;
+  this personal project has no Jira key, so a different title format is needed.
+
+
+================================================================================
+1. GOAL
+================================================================================
+Fast, consistent development inside a very short window: few rules, automated
+where possible, nothing that slows a single developer down.
+Principle: automate the boring and risky parts (formatting, secrets, destructive
+commands, checks); keep the human decisions (commit, push, PR) explicit.
+
+
+================================================================================
+2. GIT: BRANCHING, COMMITS, PRs
+================================================================================
+Branching (lightweight trunk-based)
+- main: always runnable and demo-ready; changed only through PRs.
+- Short-lived branches, one per build slice, merged within hours:
+    feat/<slice>-<name>   e.g. feat/s1-auth-and-shell
+    fix/<name>            chore/<name>    docs/<name>
+- Optional tag per milestone: v0.1-auth, v0.5-core, v1.0-demo.
+- No develop/release branches (overhead without benefit for one developer).
+
+Commits
+- Conventional Commits: feat:, fix:, chore:, docs:, test:, refactor:
+  e.g. "feat(incidents): declare incident with severity and services".
+- Small, focused, one logical change; imperative, lowercase subject, <=72 chars.
+- No AI attribution or Co-authored-by trailer (user's standing rule).
+- Always show the message and wait for explicit confirmation (user's rule).
+
+Pull requests (even solo: they give a review gate and a written history)
+- One PR per slice, kept small.
+- Title: Conventional Commit style, e.g. "feat: S3 timeline and status updates".
+- Template sections: Summary, What changed, Screenshots (UI), Test plan
+  (checkboxes), Risks / not tested, Checklist (lint, typecheck, unit tests, no
+  secrets, seed still works, phone width, dark+light).
+- Squash merge to keep main linear; delete branch after merge.
+- Self-review the diff before merging; optionally run the Bugbot/security-review
+  subagents on larger slices.
+- Needs a personal GitHub remote and `gh auth refresh` (token is invalid now).
+
+
+================================================================================
+3. PROJECT RULES (persistent instructions for the AI and the developer)
+================================================================================
+AGENTS.md (one file, short, always loaded):
+ - Product: IncidentHub; stack and decisions from phases 6-8 (summary).
+ - Commands: pnpm dev / build / lint / typecheck / test / db:migrate / db:seed.
+ - Conventions: folder structure, naming, where business rules live (domain/),
+   validation with Zod, server-side permission guard on every endpoint,
+   every mutation + timeline event in one transaction, UTC timestamps.
+ - Process: slice order, definition of done, ask before commit/push/PR.
+ - Never: commit secrets or .env, edit the timeline in place, bypass guards,
+   add features outside the MVP scope without asking.
+.cursor/rules (small, scoped, auto-attach by file pattern):
+ - security.mdc      (always)  : no secrets, sanitize output, validate input
+ - domain-rules.mdc  (src/domain/**) : pure functions, unit test every rule
+ - api-routes.mdc    (src/app/api/**) : guard, Zod, error shape, transaction
+ - ui-design.mdc     (src/components/**, app/**) : palette tokens, severity
+                       colours + text labels, dark default, mobile-first,
+                       shadcn components, accessibility basics
+ - testing.mdc       (**/*.test.ts) : table-driven tests, decisions from QA view
+Keep each rule under ~30 lines; link to docs rather than copying.
+
+
+================================================================================
+4. HOOKS (project-level, in .cursor/hooks.json)
+================================================================================
+Recommended (small, fast, high value):
+ H1. Secret guard (beforeShellExecution on git add/commit/push): block staging
+     .env*, private keys, obvious API-key patterns. Fail closed.
+ H2. Dangerous command guard (beforeShellExecution): ask/deny for
+     `rm -rf`, `git push --force`, `git reset --hard`, `DROP DATABASE`,
+     prisma `migrate reset` outside dev.
+ H3. Format on edit (afterFileEdit): run prettier on the changed file.
+ H4. Stop check (stop hook, optional): when the agent finishes, remind to run
+     typecheck + unit tests; limited loop so it cannot spin.
+Skipped (too heavy for the window): per-edit full test runs, prompt hooks that
+call a model on every command, audit logging hooks.
+Dependencies to verify before creating: jq and node exist; pnpm/prettier appear
+after the scaffold. (jq is installed; node and pnpm are installed via mise but
+not yet activated.)
+
+
+================================================================================
+5. SKILLS AND SUBAGENTS (project-level)
+================================================================================
+Skills (reusable playbooks in .cursor/skills/<name>/SKILL.md)
+ - build-slice   : the standard procedure for one slice: read AGENTS.md and the
+                   slice scope, branch, implement UI+API+DB, add unit tests, run
+                   lint/typecheck/test, update seed, manual checklist, draft PR
+                   text for approval.
+ - demo-check    : run the demo script checklist against a fresh seed and report
+                   pass/fail.
+ - pr-draft      : produce commit message + PR description from the diff in our
+                   template (still waits for user approval).
+Subagents (custom, .cursor/agents/<name>.md)
+ - reviewer      : read-only reviewer using the QA risk list (permissions,
+                   transactions, timeline immutability, XSS) before each PR.
+ - test-writer   : writes table-driven Vitest tests for domain rules.
+Existing built-ins already available and enough for the rest: explore,
+generalPurpose, browser-use (UI checks), bugbot, security-review.
+Existing user skills to keep using: commit-confirm-workflow.
+MCP: cursor-ide-browser for visual checks of the UI; GitHub MCP not required
+(gh CLI is enough once re-authenticated); Atlassian not needed here.
+
+
+================================================================================
+6. DEVELOPMENT BEST PRACTICES
+================================================================================
+ - Vertical slices; finish and demo each before starting the next.
+ - Domain logic in pure functions; routes stay thin; test the rules.
+ - Single source of truth: Zod schemas shared by client and server; Prisma
+   types; one permissions matrix file; one design-tokens file (colours, severity).
+ - Config via env; .env.example committed; never log secrets.
+ - Seed script is a first-class feature (demo + dev + tests).
+ - Strict TypeScript, ESLint + Prettier, no `any` in domain code.
+ - Small PRs, small commits, always runnable main.
+ - Time-box: if a task exceeds its estimate by 50%, cut scope or simplify.
+ - Keep docs minimal: README (setup, demo accounts, decisions, limitations);
+   conversations/ folder for the phase dumps.
+ - Dependencies: add only when they save real time; pin versions through the
+   lockfile; commit pnpm-lock.yaml.
+ - Pin toolchain: mise.toml (node 26.15.1, pnpm 12.30.1 are already installed).
+
+
+================================================================================
+7. WHAT WOULD BE CREATED (after approval, nothing yet)
+================================================================================
+ git init (main), .gitignore, mise.toml, AGENTS.md, README.md (scope + decisions),
+ .cursor/rules/*.mdc, .cursor/hooks.json + .cursor/hooks/*.sh,
+ .cursor/skills/*, .cursor/agents/*, .github/pull_request_template.md,
+ .env.example. Scaffold (Next.js, Prisma, Docker Compose) is a separate step
+ after this setup.
+
+
+================================================================================
+8. USER ANSWERS (asked one by one) - FINAL DECISIONS
+================================================================================
+ Q1 Branching     -> trunk-based: main + short-lived branch per slice, PR to merge
+ Q2 Commit format -> Conventional Commits (also for PR titles)
+ Q3 PR merge      -> squash merge after self-review, PR template with checklist
+ Q4 Hooks         -> ONLY the secret guard (block staging .env/keys, fail closed)
+                     (dangerous-command guard, format-on-edit, stop reminder
+                      NOT selected)
+ Q5 Skills/agents -> ONLY the build-slice skill
+                     (pr-draft, demo-check, reviewer, test-writer NOT selected;
+                      built-in subagents and the user's commit-confirm-workflow
+                      skill remain available)
+ Q6 Rules         -> AGENTS.md + 5 scoped rules (security, domain, api, ui,
+                     testing)
+
+ Note: a few recommended items were left out by the user's choice; can be
+ revisited later ("if we want to add or update any aspect we will revisit").
+
+
+================================================================================
+9. TRIM REVIEW (user: "keep only what is really helpful and important, no
+   unnecessary steps in between, confirm with me")
+================================================================================
+ Q7 Secret guard hook -> KEEP (fires only on git stage/commit of .env or key
+                         patterns; zero steps otherwise; protects a personal
+                         GitHub repo from a leaked AI key)
+ Q8 build-slice skill -> DROPPED as a separate skill; a short slice procedure
+                         (slice order, definition of done, commands) goes into
+                         AGENTS.md instead, so nothing needs to be invoked.
+
+ Final automation footprint: 1 hook, 0 custom skills, 0 custom subagents.
+
+
+================================================================================
+10. FILES TO CREATE ON APPROVAL (nothing created yet)
+================================================================================
+ git init (main), .gitignore, mise.toml, AGENTS.md (incl. slice procedure),
+ README.md,
+ .cursor/rules/{security,domain-rules,api-routes,ui-design,testing}.mdc,
+ .cursor/hooks.json + .cursor/hooks/secret-guard.sh,
+ .github/pull_request_template.md, .env.example
+ (removed: .cursor/skills/build-slice/SKILL.md)
+
+
+================================================================================
+STATUS
+================================================================================
+Workflow decisions final and trimmed. Waiting for the user's go-ahead to create
+the playground files listed in section 10.

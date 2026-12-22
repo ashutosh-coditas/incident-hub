@@ -1,0 +1,11 @@
+---
+description: Module structure and dependency rules for src/modules
+globs: src/modules/**
+alwaysApply: false
+---
+
+- Layout: `docs/ domain/ service/ schemas/ components/ hooks/ tests/ index.ts`; create only what is needed.
+- Import other modules only through `@/modules/<name>` (their `index.ts`), never their internals. No circular dependencies (see `docs/architecture.md`).
+- `domain/` is pure (no Prisma/HTTP/clock). `service/` owns transactions and writes the timeline event in the same transaction.
+- Naming: kebab-case files, PascalCase components, `.service.ts` / `.schema.ts` / `.test.ts`.
+- Keep `docs/spec.md`, `tasks.md`, `test-cases.md` in sync with the code; requirement IDs `<PREFIX>-REQ-nn` link spec, tasks and test cases.

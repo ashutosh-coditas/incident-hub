@@ -1,0 +1,13 @@
+---
+description: UI/UX conventions for IncidentHub
+globs: src/components/**,src/app/**/*.tsx
+alwaysApply: false
+---
+
+- Dark by default with a light toggle; mobile-first (incident page must work at 360px).
+- Use shadcn/ui + Tailwind; colours come from design tokens, not hard-coded hex.
+- Palette: primary indigo #4F46E5; severity SEV1 #DC2626, SEV2 #EA580C, SEV3 #D97706, SEV4 #64748B; Resolved #16A34A, Monitoring #2563EB.
+- Never rely on colour alone: severity/status always have a text label (and icon).
+- Status first: severity, status, commander, latest update and "next update due" visible at a glance on the incident page.
+- Minimal typing, one primary action per screen; handle loading, empty and error states.
+- Keyboard accessible, visible focus, sufficient contrast in both themes. Timestamps in monospace, shown relative with UTC stored.

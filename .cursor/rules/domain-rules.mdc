@@ -1,0 +1,10 @@
+---
+description: Business rules live in pure, tested domain functions
+globs: src/domain/**
+alwaysApply: false
+---
+
+- Pure functions only: no Prisma, no HTTP, no `Date.now()` (pass `now` in).
+- Cover: status transitions (skip forward, back one step, reopen rules), permissions matrix, overdue cadence (15/30/60 min, SEV4 none), commander uniqueness/handover.
+- Every rule gets table-driven Vitest tests including boundaries.
+- Permissions are defined once here; routes and UI both read from it.

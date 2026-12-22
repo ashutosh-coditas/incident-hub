@@ -1,0 +1,197 @@
+================================================================================
+SESSION   : 1
+PHASE     : 6 - BA view: parameters, core features, non-negotiables
+            (project phase P3 start: finalizing critical and important factors)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+now u have an initial idea of the problem statement.
+Lets finalize BA pov of what aspects and paraeters we should consider while finalizng rewquirements
+Which fetaures gonna be core and
+what aspects can not be overlooked
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Analysis only. Created this dump file. No project or setup changes made.
+
+
+--------------------------------------------------------------------------------
+A. PARAMETERS TO CONSIDER WHEN FINALIZING REQUIREMENTS
+--------------------------------------------------------------------------------
+1. Users and context of use
+   - Who: commander, responders, stakeholders, admin.
+   - Situation: high stress, often at night, on a phone, with partial
+     information. The UI must work with a few taps and little reading.
+2. Value and outcomes (what "good" means)
+   - Faster declaration and acknowledgement, no ambiguity about who leads,
+     fresh updates, no lost actions, postmortem without memory work.
+3. Scope boundary
+   - What is in the MVP, what is deferred, what is explicitly out. Written down
+     so nobody assumes more.
+4. Constraints
+   - Time limit (hard), team size (one), no fixed stack, demo/assessment
+     audience, no external integrations required.
+5. Priority method
+   - MoSCoW (Must / Should / Could / Won't) judged by: does it serve one of the
+     five pillars, does the demo break without it, effort in hours.
+6. Information needed per incident (minimum data set)
+   - title, severity, status, impacted service(s), commander, timeline,
+     latest update, actions, resolution summary.
+7. Process and rules
+   - Severity definitions, status flow, update cadence, who can do what,
+     handover, reopen, closure criteria.
+8. Quality attributes (non-functional, they shape requirements too)
+   - Speed under stress, availability, security, auditability, mobile
+     usability, accessibility basics, data retention.
+9. Data and privacy
+   - No secrets in notes, role-based visibility, retention, export.
+10. Success metrics
+   - Time to declare, update freshness, % actions with owner, postmortem
+     completion. (Reported later; MVP only needs to capture the timestamps.)
+11. Risks and assumptions
+   - Single tenant, seeded demo users, polling instead of real-time, AI is
+     optional, no integrations.
+12. Acceptance criteria
+   - Each core feature gets 2-4 testable "done" statements before coding.
+
+
+--------------------------------------------------------------------------------
+B. FEATURE PRIORITIZATION (MoSCoW)
+--------------------------------------------------------------------------------
+MUST (core: the demo fails without these)
+ M1. Authentication and roles (admin / member / viewer) with seeded demo users.
+ M2. Declare incident: title, severity (SEV1-4), impacted services,
+     description. Declarer becomes Incident Commander.
+ M3. Incident lifecycle: Investigating -> Identified -> Monitoring ->
+     Resolved -> Closed, with validated transitions.
+ M4. Coordination: assign / hand over Incident Commander, add Comms lead and
+     responders, visible "who is involved".
+ M5. Status updates: post update with the current status; latest update shown
+     prominently; update-overdue indicator by severity.
+ M6. Action items: title, owner, due date, status, kind (mitigation or
+     follow-up); filter "my actions".
+ M7. Timeline: append-only, automatic entry for every change, plus manual
+     notes. This is the source of truth.
+ M8. Resolve with summary, then postmortem draft built from the timeline
+     (impact, timeline, root cause, what went well/badly, follow-ups),
+     editable and exportable as Markdown.
+ M9. Dashboard: active incidents (by severity), my open actions, recently
+     resolved.
+ M10. Service list (name, owning team) used for impact selection.
+
+SHOULD (high value, build after the Musts)
+ S1. AI assist: timeline summary for stakeholders and postmortem draft
+     (confirmed by user; optional, with no-key fallback).
+ S2. Read-only stakeholder view (clean, plain-language, no controls).
+ S3. Incident search and filter (status, severity, service, date).
+ S4. Update templates (what we know / impact / next step / next update time).
+ S5. Seed data: one resolved and one active realistic incident for demo.
+ S6. Reopen a resolved incident.
+
+COULD (only if time remains)
+ C1. Postmortem publishing workflow and reviewer sign-off.
+ C2. Simple metrics (time to resolve per incident, counts by severity).
+ C3. Keyboard shortcuts, dark mode.
+ C4. Runbook / external links on an incident or service.
+
+WON'T (this version; state explicitly)
+ W1. Monitoring/alert integrations, real paging, Slack/Teams bots.
+ W2. SSO, multi-tenant, billing.
+ W3. Public customer status page.
+ W4. Native mobile app, websockets/real-time push.
+
+
+--------------------------------------------------------------------------------
+C. NON-NEGOTIABLES (what can NOT be overlooked)
+--------------------------------------------------------------------------------
+ 1. One clear owner: every incident always has exactly one Incident Commander,
+    and every action item has one owner.
+ 2. Immutable timeline: nothing is edited or deleted, only added. Server-side
+    timestamps. This is what makes the documentation trustworthy.
+ 3. Speed to declare: minimal required fields (title + severity + service),
+    everything else optional or editable later.
+ 4. Always-visible current state: status, severity, commander, latest update
+    and "next update due" must be visible at a glance on every incident.
+ 5. Communication freshness: a stale update is visible and flagged. This
+    addresses "communicate updates", a core part of the statement.
+ 6. Server-side permissions: role checks cannot exist only in the UI; viewers
+    cannot write; only commander/admin resolve or change severity.
+ 7. Closure discipline: resolve needs a summary; close needs a postmortem or an
+    explicit skip reason, so documentation does not silently disappear.
+ 8. Data validation and safe rendering: all text is validated and sanitized
+    (updates, notes, postmortem Markdown).
+ 9. Resilience of the tool itself: simple, few dependencies, a clear error
+    state instead of silent failure; the tool should not become the next
+    outage.
+10. Usability under stress: works on a phone, clear status colors with text
+    labels (not color alone), empty states that tell the user what to do.
+11. Blameless language: templates and labels focus on systems and process, not
+    individuals.
+12. Secrets and privacy warning: notes warn against pasting credentials; no
+    personal data beyond name and email.
+13. A demo that tells the story: seeded data and a short scripted walkthrough
+    covering declare -> coordinate -> update -> act -> resolve -> postmortem.
+14. AI safety: AI output is a draft that a human edits; the product works fully
+    without AI.
+
+
+--------------------------------------------------------------------------------
+D. DEFINITIONS TO FIX BEFORE CODING (small decisions with big effect)
+--------------------------------------------------------------------------------
+- Severity scale (proposed):
+    SEV1 critical outage / major customer impact; update every 15 min
+    SEV2 major degradation; every 30 min
+    SEV3 minor impact / workaround exists; every 60 min
+    SEV4 low impact / informational; as needed
+- Status flow: Investigating -> Identified -> Monitoring -> Resolved -> Closed
+  (reopen allowed from Resolved).
+- Permissions matrix (proposed):
+    viewer : read only
+    member : declare incidents, post updates and notes, own actions, join as
+             responder
+    commander (per incident) : change severity/status, resolve, hand over role,
+             assign actions
+    admin  : manage users and services, close/reopen any incident, correct data
+- Action item states: Open -> In progress -> Done (or Dropped with a reason).
+- Timeline event types: status change, update, note, role change, action
+  created/completed, severity change, resolution, postmortem events.
+
+
+--------------------------------------------------------------------------------
+E. OPEN QUESTIONS FOR THE USER (fast answers, defaults in brackets)
+--------------------------------------------------------------------------------
+ 1. Product name (working title: "IncidentHub")? [any placeholder]
+ 2. Accept the severity scale and update cadence above? [yes]
+ 3. Accept the permissions matrix above? [yes]
+ 4. Is a read-only stakeholder view required, or only the viewer role? [Should]
+ 5. Is the postmortem sign-off/publish workflow needed? [no, Could]
+ 6. Any must-have you want that is not listed? [none]
+
+
+--------------------------------------------------------------------------------
+F. USER ANSWERS (asked one by one)
+--------------------------------------------------------------------------------
+ USER: "ask me questions one by one"
+ Q1 Product name            -> IncidentHub
+ Q2 Severity + cadence      -> accepted as proposed (15 / 30 / 60 min / as needed)
+ Q3 Permissions matrix      -> accepted as proposed
+ Q4 Stakeholder view        -> Should (after the core features)
+ Q5 Postmortem workflow     -> simple: draft, edit, export Markdown (no sign-off)
+ Q6 Missing must-haves      -> none; list is complete
+
+ Result: Section B (MoSCoW) and Section D (definitions) are FINAL.
+ Postmortem sign-off (C1) moves to Won't for this version.
+
+
+--------------------------------------------------------------------------------
+STATUS
+--------------------------------------------------------------------------------
+BA requirements finalized. Next: developer view (architecture and stack
+decision), then QA view (test strategy), then lean playground setup.

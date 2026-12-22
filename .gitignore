@@ -1,0 +1,43 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies
+node_modules/
+
+# Next.js / build output
+.next/
+out/
+dist/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Tests / coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local data
+pgdata/
+uploads/
+exports/
+
+# Misc
+.vercel/
+.turbo/

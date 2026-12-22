@@ -1,0 +1,51 @@
+================================================================================
+SESSION   : 1
+PHASE     : 10 - Playground setup (files created)
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+proceed
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+Created (per the approved list in phase 9, section 10):
+ - .gitignore            (node, Next.js output, .env*, keys, logs, local data;
+                          keeps .env.example and conversations/)
+ - mise.toml             (node 26.15.1, pnpm 12.30.1)
+ - .env.example          (DATABASE_URL, SESSION_SECRET, optional AI_PROVIDER /
+                          AI_API_KEY)
+ - AGENTS.md             (stack, commands, layout, product rules, build slices,
+                          definition of done, git/process rules)
+ - README.md             (problem, MVP scope, stack, planned getting started)
+ - .github/pull_request_template.md
+ - .cursor/rules/security.mdc      (always)
+ - .cursor/rules/domain-rules.mdc  (src/domain/**)
+ - .cursor/rules/api-routes.mdc    (src/app/api/**, src/services/**)
+ - .cursor/rules/ui-design.mdc     (src/components/**, src/app/**/*.tsx)
+ - .cursor/rules/testing.mdc       (*.test.ts[x])
+ - .cursor/hooks.json              (beforeShellExecution -> secret-guard, fail
+                                    closed)
+ - .cursor/hooks/secret-guard.sh   (blocks `git add -f`, and git add/commit/push
+                                    when staged files include env/key files or
+                                    diff contains secret patterns)
+
+ISSUE FOUND
+ The hook loads immediately and is set to fail closed. The script file was
+ written without the executable bit, so every shell command is now blocked
+ ("permission denied", exit 126), including the chmod that would fix it.
+ Per the block notice, no workaround was attempted. The user needs to run
+ `chmod +x .cursor/hooks/secret-guard.sh` in their own terminal (or disable the
+ hook in Cursor Settings > Hooks, fix, and re-enable).
+
+NOT YET DONE (blocked by the issue above)
+ - git init -b main
+ - testing the hook (safe command allowed, staged secret blocked)
+ - mise trust for mise.toml
+ - no commit, push or PR (requires explicit user confirmation anyway)

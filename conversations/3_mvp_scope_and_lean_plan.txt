@@ -1,0 +1,53 @@
+================================================================================
+SESSION   : 1
+PHASE     : 3 - MVP scope guidance and lean setup plan
+DATE      : Tuesday, Dec 22, 2026
+WORKSPACE : /Users/coditas-admin/Desktop/Final Assessment AI Practitioner
+================================================================================
+
+
+--------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------
+So, regarding your setup questions,
+the application should focus on mvp fetures
+Do not enagage on very minute details for now
+we have time limit comnstraint
+so app should be compact but detailed with imp features
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - actions taken
+--------------------------------------------------------------------------------
+- Created this dump file only. No setup changes made yet.
+
+
+--------------------------------------------------------------------------------
+ASSISTANT - response (summary)
+--------------------------------------------------------------------------------
+Interpretation of the guidance:
+- MVP-first: only important features, compact app, no fine-grained polish.
+- Time-boxed: keep the environment setup lean and fast.
+- Still no tech stack chosen, so nothing stack-specific is set up.
+
+LEAN SETUP PLAN (trimmed from the 11-step plan)
+ Do now (about 5 minutes, stack-agnostic, project-level):
+   1. git init on main + generic .gitignore
+   2. AGENTS.md: MVP-first principles, ask before commit/push, no secrets,
+      keep scope small, run tests/lint before finishing
+   3. One short .cursor/rule for conventions (MVP scope, no gold-plating)
+   4. README.md with an MVP scope placeholder (goal, must-have features,
+      out-of-scope list)
+ Skip for now (revisit only if time allows):
+   - Hooks, custom subagents, CI workflow, PR/issue templates, Makefile,
+     devcontainer, Dependabot/CODEOWNERS, ADR docs
+ Deferred until stack is chosen:
+   - Pinning node/pnpm (mise.toml), uv for Python, stack-specific rules
+ User action needed:
+   - Re-authenticate GitHub: gh auth refresh -h github.com (only when a remote
+     or PR is needed)
+
+Defaults assumed for the open questions: project-level config; do not pin
+tools yet.
+
+Status: waiting for user go-ahead on the lean plan.

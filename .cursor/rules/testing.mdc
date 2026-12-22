@@ -1,0 +1,10 @@
+---
+description: Testing conventions (unit tests for business rules)
+globs: "**/*.test.ts,**/*.test.tsx"
+alwaysApply: false
+---
+
+- Vitest. Automated tests target business rules, not coverage percentage.
+- Table-driven cases; always include boundaries and invalid inputs.
+- Must-cover: state machine, permissions matrix, overdue calculator, commander rules, postmortem builder, AI fallback, Zod schemas.
+- Tests are deterministic: inject the clock, no network (AI provider is mocked).
