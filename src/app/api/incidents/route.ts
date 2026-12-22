@@ -4,7 +4,7 @@ import {
   listIncidents,
   listIncidentsQuerySchema,
 } from "@/modules/incidents";
-import { requireUser } from "@/modules/identity";
+import { requireCan, requireUser } from "@/modules/identity";
 import { apiRoute, parseJson } from "@/shared/lib/api";
 
 export const GET = apiRoute(async (request) => {
@@ -17,6 +17,7 @@ export const GET = apiRoute(async (request) => {
 
 export const POST = apiRoute(async (request) => {
   const user = await requireUser();
+  requireCan(user, "incident.declare"); // permission first, so a viewer learns nothing from validation errors
   const input = await parseJson(request, declareIncidentSchema);
   return Response.json({ incident: await declareIncident(user, input) }, { status: 201 });
 });

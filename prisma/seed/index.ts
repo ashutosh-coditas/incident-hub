@@ -1,12 +1,13 @@
 /* Demo seed (idempotent). Run with `pnpm db:seed`.
  * Demo accounts (password for all: Demo1234!):
  *   admin@example.com, commander@example.com, responder@example.com, viewer@example.com
- * Incidents are added to the seed in later phases.
+ * Demo incidents are added only when the incidents table is empty (see demo-incidents.ts).
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { seedDemoIncidents } from "./demo-incidents";
 
 const DEMO_PASSWORD = "Demo1234!";
 
@@ -50,7 +51,13 @@ async function main() {
       });
     }
 
-    console.log(`Seeded ${users.length} users and ${services.length} services.`);
+    const incidents = await seedDemoIncidents(db);
+    console.log(
+      `Seeded ${users.length} users and ${services.length} services` +
+        (incidents
+          ? ` and ${incidents} demo incidents.`
+          : " (incidents already exist, left untouched)."),
+    );
   } finally {
     await db.$disconnect();
   }

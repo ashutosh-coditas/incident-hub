@@ -1,0 +1,38 @@
+PHASE 6: harden and ship (slice S8)
+Branch: chore/s8-harden-and-ship | Date: 2026-12-22
+
+Decisions:
+ - Regression net: scripts/smoke.ts (`pnpm smoke`), ~90 assertions against a running
+   server (security basics, anonymous sweep of every API endpoint, role boundaries,
+   concurrency, lifecycle, postmortem export, stakeholder, dashboard, AI fallback).
+ - Security pass against .cursor/rules/security.mdc; findings and accepted limits are
+   in docs/release-checklist.md.
+ - Fixes from the pass: security headers + no X-Powered-By (next.config.ts); non-UUID
+   path ids return 404 instead of reaching the database (parseUuid); permission is
+   checked before validation on POST /api/incidents. The smoke test found the first
+   two problems (non-UUID ids returned 422 because the body was validated first;
+   viewer got 422 instead of 403 on declare).
+ - Added app-level not-found and error pages and a loading skeleton for (app) routes.
+ - Demo seed: three incidents (active SEV2 with overdue update, resolved SEV3 without
+   postmortem, closed SEV1 with postmortem), inserted only into an empty incidents
+   table. `pnpm db:reset` for a clean demo. docs/demo-script.md rewritten for it.
+ - Deployment cut (hosting undecided); steps are in docs/release-checklist.md.
+ - Dashboard search box stacks full width on phones (found in the 390 px screenshot).
+
+Verification:
+ - lint, typecheck, prettier OK; 244 unit tests (27 files); build OK.
+ - Fresh scratch database: migrate deploy + seed (twice: second run leaves incidents
+   alone) + production server + `pnpm smoke`: 92/92 checks.
+ - `pnpm audit --prod`: no known vulnerabilities.
+ - Browser (IDE browser, 390 px, dark): login, dashboard (counters, overdue badge,
+   incident cards) and incident detail (header, stepper, commander controls) reviewed
+   from screenshots. The overdue badge and counters match the seeded data.
+
+Not verified (needs a person in a browser; listed in docs/release-checklist.md):
+ - Light theme, stakeholder page, postmortem editor, people/actions panels, two-tab live
+   feed, double-click declare, hostile text rendering. The IDE browser gated most actions
+   behind per-action approvals, so only a few pages could be checked.
+ - No real OpenAI call (no key); the provider path was verified against a mock in Phase 5.
+
+Deferred (user: "fix_later"): secret-guard hook regex fix. The hook blocks commit messages
+/ commands that merely mention patterns; not changed without approval.

@@ -43,7 +43,12 @@ export function DashboardView({ initial, canDeclare }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <form action="/incidents" method="get" className="flex min-w-0 flex-1 gap-2" role="search">
+        <form
+          action="/incidents"
+          method="get"
+          className="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-1"
+          role="search"
+        >
           <input type="hidden" name="status" value="all" />
           <Input
             name="q"

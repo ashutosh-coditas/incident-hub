@@ -17,3 +17,7 @@
 | 13 | Git: trunk-based, Conventional Commits, squash-merge PRs, confirm before commit | |
 | 14 | Automation: one hook (secret guard), one skill (new-module) | |
 | 15 | Architecture: modular monolith, 10 modules, docs co-located per module | |
+| 16 | Security hardening: response headers, UUID path validation, permission before validation on declare | Phase 6; CSP has no script-src (needs nonce proxy) |
+| 17 | Regression safety net: `pnpm smoke` (end-to-end API checks) on top of unit tests | Phase 6; no browser test framework in the MVP |
+| 18 | Demo seed: three incidents inserted only into an empty incidents table; `pnpm db:reset` for a clean demo | Phase 6 |
+| 19 | Deployment cut from the MVP; `docs/release-checklist.md` lists the steps | Hosting undecided |
