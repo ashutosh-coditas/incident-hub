@@ -1,0 +1,43 @@
+PHASE 5: dashboard, stakeholder view, AI assist (slices S6 + S7)
+Branch: feat/s6-s7-dashboard-stakeholder-ai | Date: 2026-12-22
+
+Decisions (recommended defaults):
+ - Dashboard: server-rendered first paint, then TanStack Query polling every 10 s.
+   Active incidents sorted SEV1 first, then longest-running first; counters are
+   computed from the same list that is displayed (overdue rule injected from the
+   timeline module so domain/ stays pure). Recently resolved: 5, by resolved time.
+ - Search: title (case-insensitive, % and _ literal) or key (INC-007 / inc7 / 7).
+   Filters (status, severity, service, sort) already existed on /incidents.
+ - Stakeholder: /stakeholder/:key, login required, any role. Exposes status
+   updates only (new timeline.listStatusUpdates), plain-language wording, auto
+   refresh 15 s. No write methods on the API (405).
+ - AI: provider interface + selectProvider by env; one real provider (OpenAI
+   compatible, AI_BASE_URL/AI_MODEL optional). Fallbacks for no key / error /
+   timeout (15 s) / unusable output. Generate-only: nothing is saved
+   automatically. Prompt contains only incident facts and timeline text with
+   emails and secrets removed; no people or role changes. 10 requests/min/user.
+   Permissions: summary = timeline.post, postmortem draft = postmortem.edit.
+ - ai_generated flag: set true only when the unedited AI text is saved.
+ - Dependency changes: dashboard -> timeline; ai-assist -> identity, incidents,
+   timeline, postmortem; stakeholder -> incidents, timeline.
+ - postmortem editor calls the AI route by URL (no import) to avoid a module cycle.
+
+Verification:
+ - lint, typecheck, prettier OK; 237 unit tests passing (26 files); build OK.
+ - API checks against a production build: sorting, counters == lists, overdue
+   counter, my actions, resolved leaves active; search by key/title, injection
+   strings and wildcards match nothing, long query 422; stakeholder access
+   (viewer 200, logged out 401/307, unknown 404, 405 on writes), internal note
+   and emails never shown, no controls in the content area; AI with no key
+   (fallback labelled, 403 for viewer/non-participant, 422 before resolve,
+   rate limit 429 after 10, not saved, flag handling).
+ - AI path against a local mock OpenAI server: success, bad output, HTTP 500,
+   slow (falls back after 15 s), key sent only to the provider and absent from
+   responses, pages and static bundles; prompt had no emails, secrets or names.
+ - Bug found and fixed: "%" in the search box acted as a wildcard (now literal).
+
+Not verified:
+ - Browser/UI checks (phone width, dark/light, panel rendering, two tabs, empty
+   states, auto refresh). DSH-TC-03/07/08, STK-TC-01/06/07, AIA-TC-05 remain "todo"
+   plus earlier UI cases. A real OpenAI call was not made (no key).
+ - Leftover local test data (verification incidents, temp user/service).

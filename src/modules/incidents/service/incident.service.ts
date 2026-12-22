@@ -5,7 +5,7 @@ import { computeNextDue, recordEvent } from "@/modules/timeline";
 import type { IncidentStatus } from "@/shared/config/design-tokens";
 import { db } from "@/shared/lib/db";
 import { AppError } from "@/shared/lib/errors";
-import { formatIncidentKey, parseIncidentKey } from "../domain/incident-key";
+import { formatIncidentKey, parseIncidentKey, parseKeyQuery } from "../domain/incident-key";
 import {
   REOPEN_STATUS,
   checkClose,
@@ -46,6 +46,7 @@ export interface IncidentSummary {
   severity: number;
   status: IncidentStatus;
   declaredAt: string;
+  resolvedAt: string | null;
   lastUpdateAt: string | null;
   nextUpdateDueAt: string | null;
   services: { id: string; name: string }[];
@@ -55,7 +56,6 @@ export interface IncidentSummary {
 export interface IncidentDetail extends IncidentSummary {
   description: string | null;
   declaredBy: { id: string; name: string };
-  resolvedAt: string | null;
   closedAt: string | null;
   resolutionSummary: string | null;
   version: number;
@@ -90,6 +90,7 @@ function toSummary(row: IncidentRow): IncidentSummary {
     severity: row.severity,
     status: row.status,
     declaredAt: row.declaredAt.toISOString(),
+    resolvedAt: iso(row.resolvedAt),
     lastUpdateAt: iso(row.lastUpdateAt),
     nextUpdateDueAt: iso(row.nextUpdateDueAt),
     services: row.services.map((link) => link.service),
@@ -198,6 +199,11 @@ async function updateWithVersion(
   if (result.count === 0) throw conflict;
 }
 
+/** `%` and `_` are LIKE wildcards; search for them literally. */
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, "\\$&");
+}
+
 // --- Queries -------------------------------------------------------------------------------
 
 export async function listIncidents(query: ListIncidentsQuery): Promise<IncidentSummary[]> {
@@ -207,7 +213,14 @@ export async function listIncidents(query: ListIncidentsQuery): Promise<Incident
   else if (query.status !== "all") where.status = query.status;
   if (query.severity) where.severity = query.severity;
   if (query.serviceId) where.services = { some: { serviceId: query.serviceId } };
-  if (query.q) where.title = { contains: query.q, mode: "insensitive" };
+  if (query.q) {
+    // Prisma parameterises every value, so the search text is never interpreted as SQL.
+    const number = parseKeyQuery(query.q);
+    where.OR = [
+      { title: { contains: escapeLike(query.q), mode: "insensitive" } },
+      ...(number !== null ? [{ number }] : []),
+    ];
+  }
 
   const rows = await db.incident.findMany({
     where,

@@ -100,7 +100,7 @@ export async function savePostmortem(
   await db.$transaction(async (tx) => {
     const existing = await tx.postmortem.findUnique({ where: { incidentId: context.id } });
     const hadContent = existing !== null && existing.summary.trim().length > 0;
-    const data = { ...input, aiGenerated: false, skippedReason: null };
+    const data = { ...input, skippedReason: null };
     await tx.postmortem.upsert({
       where: { incidentId: context.id },
       create: { incidentId: context.id, ...data },

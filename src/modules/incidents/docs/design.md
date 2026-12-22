@@ -17,3 +17,4 @@ Status: implemented (S2; lifecycle commands pulled forward from S5)
 
 ## Domain files
 `incident-state-machine.ts`, `incident-key.ts` (both unit tested). Depends on: services, identity, timeline.
+- List search (`q`) matches the title (case-insensitive, `%`/`_` literal) or the key (`INC-007`, `inc7`, `7`); `IncidentSummary` now includes `resolvedAt` for the dashboard.

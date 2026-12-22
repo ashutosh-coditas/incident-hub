@@ -18,7 +18,7 @@ export type {
   IncidentPermissions,
   IncidentSummary,
 } from "./service/incident.service";
-export { formatIncidentKey, parseIncidentKey } from "./domain/incident-key";
+export { formatIncidentKey, parseIncidentKey, parseKeyQuery } from "./domain/incident-key";
 export { ACTIVE_STATUSES, STATUS_ORDER, isActiveStatus } from "./domain/incident-state-machine";
 export {
   changeIncidentSchema,

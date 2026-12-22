@@ -117,8 +117,8 @@ Work is split into phases; each phase ships end to end (UI + API + DB + tests + 
 | 1 | S0 | Scaffold: Next.js, Tailwind, Prisma + Docker Postgres, theme, health check | ✅ Done ([#1](https://github.com/ashutosh-coditas/incident-hub/pull/1)) |
 | 2 | S1 | **identity**: schema, login, roles, permissions matrix, admin users, app shell, seed | ✅ Done ([#2](https://github.com/ashutosh-coditas/incident-hub/pull/2)) |
 | 3 | S2 + S3 | **services, incidents, timeline**: service catalog, declare/list/detail, state machine, updates, notes, overdue, live polling | ✅ Done ([#3](https://github.com/ashutosh-coditas/incident-hub/pull/3)) |
-| 4 | S4 + S5 | **coordination, actions, postmortem**: participants and handover, action items, resolve/close/reopen, postmortem and export | 🔍 In review |
-| 5 | S6 + S7 | **dashboard, stakeholder, ai-assist**: overview and filters, read-only view, AI with fallback | ⏳ Planned |
+| 4 | S4 + S5 | **coordination, actions, postmortem**: participants and handover, action items, resolve/close/reopen, postmortem and export | ✅ Done ([#4](https://github.com/ashutosh-coditas/incident-hub/pull/4)) |
+| 5 | S6 + S7 | **dashboard, stakeholder, ai-assist**: overview and filters, read-only view, AI with fallback | 🔍 In review |
 | 6 | S8 | **Harden and ship**: remaining tests, QA checklist, security pass, polish, demo seed, optional deploy | ⏳ Planned |
 
 If time runs short, features are cut in this order: AI assist → stakeholder view → filters/search → update templates → reopen.
@@ -138,6 +138,18 @@ pnpm db:migrate              # apply migrations
 pnpm db:seed                 # demo users and services (safe to re-run)
 pnpm dev                     # http://localhost:3000   (health: /api/health)
 ```
+
+### Optional: AI assist
+The app works fully without AI. To enable the AI drafts, set these in `.env` (server-side only, never committed):
+
+```bash
+AI_PROVIDER="openai"      # supported: openai (any OpenAI-compatible API)
+AI_API_KEY="..."          # your key
+AI_MODEL=""               # optional, default gpt-4o-mini
+AI_BASE_URL=""            # optional, default https://api.openai.com/v1
+```
+
+With no key, an error or a timeout (15 s), the "Generate summary" and "Generate AI draft" buttons fall back to a built-in template and say so. Drafts are never saved until you press Save.
 
 ### Demo accounts
 All use the password `Demo1234!`.
@@ -186,8 +198,9 @@ flowchart TD
   R --> Modules --> SH
   IN --> SV & ID & TL
   CO & AC & PM & ST --> IN
-  DS --> IN & AC
-  AI --> TL & PM
+  PM --> AC
+  DS --> IN & AC & TL
+  AI --> ID & IN & TL & PM
 ```
 
 ### Tech stack

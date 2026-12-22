@@ -1,5 +1,5 @@
 # stakeholder - Spec
-Status: drafted | Slice: S7 | Prefix: STK
+Status: implemented | Slice: S7 | Prefix: STK
 
 ## Purpose
 A clean, read-only, plain-language incident page for non-engineers (support, management).
@@ -20,8 +20,8 @@ A clean, read-only, plain-language incident page for non-engineers (support, man
 - Uses incidents and timeline public APIs only.
 
 ## Acceptance criteria
-- [ ] No write controls are rendered or callable (STK-REQ-01)
-- [ ] Internal notes never appear (STK-REQ-01)
+- [x] No write controls are rendered or callable (STK-REQ-01)
+- [x] Internal notes never appear (STK-REQ-01)
 
 ## Out of scope
 Public (unauthenticated) status page, subscriptions, email notifications.

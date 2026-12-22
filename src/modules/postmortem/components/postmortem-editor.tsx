@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Download, RotateCcw } from "lucide-react";
+import { Download, RotateCcw, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fetchJson } from "@/shared/lib/fetch-json";
@@ -43,23 +43,65 @@ interface Props {
   initial: PostmortemSections;
   draft: PostmortemSections;
   savedBefore: boolean;
+  /** The saved text was produced by the AI (and may since have been edited). */
+  initialAiGenerated?: boolean;
   editable: boolean;
 }
 
-export function PostmortemEditor({ incidentKey, initial, draft, savedBefore, editable }: Props) {
+interface AiResult {
+  sections: PostmortemSections;
+  source: "ai" | "fallback";
+  note: string | null;
+}
+
+const KEYS = FIELDS.map((field) => field.name);
+const pick = (sections: PostmortemSections): PostmortemSections =>
+  Object.fromEntries(KEYS.map((key) => [key, sections[key]])) as unknown as PostmortemSections;
+const sameText = (a: PostmortemSections, b: PostmortemSections) =>
+  KEYS.every((key) => a[key] === b[key]);
+
+export function PostmortemEditor({
+  incidentKey,
+  initial,
+  draft,
+  savedBefore,
+  initialAiGenerated = false,
+  editable,
+}: Props) {
   const router = useRouter();
-  const [values, setValues] = useState<PostmortemSections>(initial);
+  const [values, setValues] = useState<PostmortemSections>(() => pick(initial));
   const [saved, setSaved] = useState(false);
+  // The exact text the AI produced. Saving it unchanged is recorded as AI-generated.
+  const [aiBaseline, setAiBaseline] = useState<PostmortemSections | null>(
+    initialAiGenerated ? pick(initial) : null,
+  );
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const isAiText = aiBaseline !== null && sameText(values, aiBaseline);
 
   const save = useMutation({
     mutationFn: () =>
       fetchJson(`/api/incidents/${incidentKey}/postmortem`, {
         method: "PUT",
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, aiGenerated: isAiText }),
       }),
     onSuccess: () => {
       setSaved(true);
       router.refresh();
+    },
+  });
+
+  const generate = useMutation({
+    mutationFn: () =>
+      fetchJson<AiResult>(`/api/incidents/${incidentKey}/postmortem/ai`, { method: "POST" }),
+    onSuccess: (result) => {
+      setValues(pick(result.sections));
+      setAiBaseline(result.source === "ai" ? pick(result.sections) : null);
+      setAiNote(
+        result.source === "ai"
+          ? null
+          : `${result.note ?? "AI is unavailable."} Loaded the template draft from the timeline instead.`,
+      );
+      setSaved(false);
     },
   });
 
@@ -72,7 +114,18 @@ export function PostmortemEditor({ incidentKey, initial, draft, savedBefore, edi
         save.mutate();
       }}
     >
-      {!savedBefore && editable && (
+      {isAiText && (
+        <p className="border-primary/40 bg-primary/10 text-primary rounded-md border px-3 py-2 text-sm">
+          <strong>AI draft.</strong> Review and edit it before saving. Nothing is saved until you
+          press Save.
+        </p>
+      )}
+      {aiNote && (
+        <p role="status" className="text-muted-foreground bg-muted rounded-md px-3 py-2 text-sm">
+          {aiNote}
+        </p>
+      )}
+      {!savedBefore && editable && !isAiText && (
         <p className="text-muted-foreground bg-muted rounded-md px-3 py-2 text-sm">
           This is a draft pre-filled from the timeline. Review it and save to create the postmortem.
         </p>
@@ -117,6 +170,23 @@ export function PostmortemEditor({ incidentKey, initial, draft, savedBefore, edi
             >
               <RotateCcw className="size-4" /> Reset to timeline draft
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={generate.isPending}
+              onClick={() => {
+                if (
+                  sameText(values, pick(initial)) ||
+                  window.confirm("Replace the current text with a new draft?")
+                ) {
+                  setAiNote(null);
+                  generate.mutate();
+                }
+              }}
+            >
+              <Sparkles className="size-4" />
+              {generate.isPending ? "Drafting…" : "Generate AI draft"}
+            </Button>
           </>
         )}
         {savedBefore && (
@@ -128,6 +198,11 @@ export function PostmortemEditor({ incidentKey, initial, draft, savedBefore, edi
           </a>
         )}
         {saved && <span className="text-st-resolved text-sm">Saved.</span>}
+        {generate.isError && (
+          <p role="alert" className="text-destructive text-sm">
+            {generate.error.message}
+          </p>
+        )}
         {save.isError && (
           <p role="alert" className="text-destructive text-sm">
             {save.error.message}
