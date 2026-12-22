@@ -2,7 +2,7 @@
 
 | Module | Prefix | Slice | Purpose | Status | Docs |
 |---|---|---|---|---|---|
-| identity | IDN | S1 | auth, session, guard, user admin | docs drafted | [docs](../src/modules/identity/docs) |
+| identity | IDN | S1 | auth, session, guard, user admin | done | [docs](../src/modules/identity/docs) |
 | services | SVC | S2 | service catalog | docs drafted | [docs](../src/modules/services/docs) |
 | incidents | INC | S2 | declare, lifecycle, list, detail | docs drafted | [docs](../src/modules/incidents/docs) |
 | timeline | TML | S3 | events, updates, notes, overdue, polling | docs drafted | [docs](../src/modules/timeline/docs) |

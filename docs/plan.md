@@ -12,6 +12,9 @@ Slices S0-S8 from `AGENTS.md` grouped into phases. One branch + one PR per phase
 | 5 | S6+S7 | dashboard, stakeholder, ai-assist | Dashboard + filters; stakeholder read-only page; AI provider + fallback | Counters match; no writes on stakeholder page; AI works with/without key | 2-3 h |
 | 6 | S8 | all | Finish unit tests; QA checklist + demo script from fresh seed; security/validation pass; polish; demo seed; README; optional deploy | Release checklist ticked | ~2 h |
 
+## Status
+- Phase 0: done. Phase 1: done (PR #1). Phase 2: done. Phases 3-6: pending.
+
 ## Per-phase routine
 1. Fill the module's `design.md`, `plan.md`, `tasks.md` (use the `new-module` skill if the module folder is missing).
 2. Build UI + API + DB end to end; write unit tests for domain rules first.

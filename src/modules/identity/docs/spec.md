@@ -25,9 +25,9 @@ Authenticate users, manage sessions, and enforce account roles (admin / member /
 - Logged-out users are redirected to login.
 
 ## Acceptance criteria
-- [ ] Valid login opens the dashboard; wrong password gives the same generic error as unknown email (IDN-REQ-01)
-- [ ] Viewer write calls return 403 even when called directly (IDN-REQ-03)
-- [ ] Admin-only endpoints return 403 for members (IDN-REQ-03, IDN-REQ-04)
+- [x] Valid login opens the dashboard; wrong password gives the same generic error as unknown email (IDN-REQ-01)
+- [x] Viewer write calls return 403 even when called directly (IDN-REQ-03)
+- [x] Admin-only endpoints return 403 for members (IDN-REQ-03, IDN-REQ-04)
 
 ## Out of scope
 SSO/OAuth, password reset email, MFA.

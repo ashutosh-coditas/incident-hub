@@ -19,7 +19,7 @@ Versions: Next.js 16, React 19, Tailwind 4, Prisma 7 (driver adapter `@prisma/ad
 
 ## Architecture and layout (modular monolith; details in `docs/architecture.md`)
 - `src/app/`: routes only (thin): guard -> Zod parse -> module service -> JSON.
-- `src/modules/<name>/`: feature modules: `docs/ domain/ service/ schemas/ components/ hooks/ tests/ index.ts` (only what is needed).
+- `src/modules/<name>/`: feature modules: `docs/ domain/ service/ schemas/ components/ hooks/ index.ts` (only what is needed); tests are co-located (`*.test.ts` next to the code).
   Modules: identity, services, incidents, timeline, coordination, actions, postmortem, dashboard, ai-assist, stakeholder (see `docs/module-index.md`).
 - `src/shared/`: `ui/ lib/ config/ types/` (cross-cutting only).  `prisma/`: schema, migrations, seed.  `infra/`: docker compose.
 - Rules: import other modules only via `@/modules/<name>`; no circular deps; `domain/` is pure and unit tested; each mutation + its timeline event in ONE transaction.

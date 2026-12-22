@@ -4,7 +4,7 @@ globs: src/modules/**
 alwaysApply: false
 ---
 
-- Layout: `docs/ domain/ service/ schemas/ components/ hooks/ tests/ index.ts`; create only what is needed.
+- Layout: `docs/ domain/ service/ schemas/ components/ hooks/ index.ts`; create only what is needed. Tests are co-located (`*.test.ts` next to the code).
 - Import other modules only through `@/modules/<name>` (their `index.ts`), never their internals. No circular dependencies (see `docs/architecture.md`).
 - `domain/` is pure (no Prisma/HTTP/clock). `service/` owns transactions and writes the timeline event in the same transaction.
 - Naming: kebab-case files, PascalCase components, `.service.ts` / `.schema.ts` / `.test.ts`.
