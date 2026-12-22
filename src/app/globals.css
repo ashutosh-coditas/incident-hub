@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light theme */
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+  --ring: #6366f1;
+  --destructive: #dc2626;
+
+  --sev-1: #dc2626;
+  --sev-2: #ea580c;
+  --sev-3: #b45309;
+  --sev-4: #64748b;
+
+  --st-investigating: #dc2626;
+  --st-identified: #b45309;
+  --st-monitoring: #2563eb;
+  --st-resolved: #16a34a;
+  --st-closed: #64748b;
+
+  --radius: 0.625rem;
+}
+
+/* Dark theme (default) */
+.dark {
+  --background: #0b1220;
+  --foreground: #e5e7eb;
+  --card: #111a2e;
+  --card-foreground: #e5e7eb;
+  --muted: #162038;
+  --muted-foreground: #94a3b8;
+  --border: #1f2a44;
+  --input: #1f2a44;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-foreground: #ffffff;
+  --ring: #818cf8;
+  --destructive: #f87171;
+
+  --sev-1: #f87171;
+  --sev-2: #fb923c;
+  --sev-3: #fbbf24;
+  --sev-4: #94a3b8;
+
+  --st-investigating: #f87171;
+  --st-identified: #fbbf24;
+  --st-monitoring: #60a5fa;
+  --st-resolved: #4ade80;
+  --st-closed: #94a3b8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+
+  --color-sev-1: var(--sev-1);
+  --color-sev-2: var(--sev-2);
+  --color-sev-3: var(--sev-3);
+  --color-sev-4: var(--sev-4);
+
+  --color-st-investigating: var(--st-investigating);
+  --color-st-identified: var(--st-identified);
+  --color-st-monitoring: var(--st-monitoring);
+  --color-st-resolved: var(--st-resolved);
+  --color-st-closed: var(--st-closed);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

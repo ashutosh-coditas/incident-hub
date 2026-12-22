@@ -41,3 +41,5 @@ exports/
 # Misc
 .vercel/
 .turbo/
+
+/src/generated/prisma

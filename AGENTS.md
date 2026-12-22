@@ -13,8 +13,9 @@ Hosting is undecided (local for now). Package manager: pnpm. Tools pinned in
 `mise.toml`.
 
 ## Commands
-`pnpm dev` | `pnpm build` | `pnpm lint` | `pnpm typecheck` | `pnpm test` |
-`pnpm db:migrate` | `pnpm db:seed` (available after the scaffold slice).
+`pnpm dev` | `pnpm build` | `pnpm lint` | `pnpm typecheck` | `pnpm test` | `pnpm format` |
+`pnpm db:up` / `db:down` (Docker Postgres on host port 5433) | `pnpm db:generate` | `pnpm db:migrate` | `pnpm db:seed`.
+Versions: Next.js 16, React 19, Tailwind 4, Prisma 7 (driver adapter `@prisma/adapter-pg`; client generated to `src/generated/prisma`, gitignored), Vitest 5.
 
 ## Architecture and layout (modular monolith; details in `docs/architecture.md`)
 - `src/app/`: routes only (thin): guard -> Zod parse -> module service -> JSON.
@@ -59,3 +60,21 @@ Before finishing a slice run `pnpm lint && pnpm typecheck && pnpm test`.
 - Never commit secrets or `.env`; `.env.example` is the template. The secret-guard hook backs this up.
 - Do not add features outside the MVP scope without asking. If a task exceeds its estimate by ~50%, simplify or cut scope.
 - After each phase of work, save the conversation dump to `conversations/<number>_<title>.txt`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

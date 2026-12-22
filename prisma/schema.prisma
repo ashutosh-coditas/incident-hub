@@ -1,0 +1,12 @@
+// IncidentHub Prisma schema.
+// Phase 1 (scaffold): connection + generator only. Models are added in Phase 2
+// (see docs/data-model.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
