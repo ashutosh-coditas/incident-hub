@@ -118,8 +118,8 @@ Work is split into phases; each phase ships end to end (UI + API + DB + tests + 
 | 2 | S1 | **identity**: schema, login, roles, permissions matrix, admin users, app shell, seed | ✅ Done ([#2](https://github.com/ashutosh-coditas/incident-hub/pull/2)) |
 | 3 | S2 + S3 | **services, incidents, timeline**: service catalog, declare/list/detail, state machine, updates, notes, overdue, live polling | ✅ Done ([#3](https://github.com/ashutosh-coditas/incident-hub/pull/3)) |
 | 4 | S4 + S5 | **coordination, actions, postmortem**: participants and handover, action items, resolve/close/reopen, postmortem and export | ✅ Done ([#4](https://github.com/ashutosh-coditas/incident-hub/pull/4)) |
-| 5 | S6 + S7 | **dashboard, stakeholder, ai-assist**: overview and filters, read-only view, AI with fallback | 🔍 In review |
-| 6 | S8 | **Harden and ship**: remaining tests, QA checklist, security pass, polish, demo seed, optional deploy | 🔍 In review |
+| 5 | S6 + S7 | **dashboard, stakeholder, ai-assist**: overview and filters, read-only view, AI with fallback | ✅ Done ([#5](https://github.com/ashutosh-coditas/incident-hub/pull/5)) |
+| 6 | S8 | **Harden and ship**: remaining tests, QA checklist, security pass, polish, demo seed, optional deploy | ✅ Done ([#6](https://github.com/ashutosh-coditas/incident-hub/pull/6)) |
 
 If time runs short, features are cut in this order: AI assist → stakeholder view → filters/search → update templates → reopen.
 
