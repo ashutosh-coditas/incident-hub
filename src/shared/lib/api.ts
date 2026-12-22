@@ -34,6 +34,14 @@ export function apiRoute<Ctx = unknown>(handler: Handler<Ctx>) {
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Validate an id taken from the URL. Anything that is not a UUID is simply "not found". */
+export function parseUuid(value: string): string {
+  if (!UUID.test(value)) throw new AppError("NOT_FOUND", "Not found");
+  return value;
+}
+
 /** Parse and validate a JSON request body. */
 export async function parseJson<T>(request: Request, schema: ZodType<T>): Promise<T> {
   let body: unknown;

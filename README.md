@@ -119,7 +119,7 @@ Work is split into phases; each phase ships end to end (UI + API + DB + tests + 
 | 3 | S2 + S3 | **services, incidents, timeline**: service catalog, declare/list/detail, state machine, updates, notes, overdue, live polling | ✅ Done ([#3](https://github.com/ashutosh-coditas/incident-hub/pull/3)) |
 | 4 | S4 + S5 | **coordination, actions, postmortem**: participants and handover, action items, resolve/close/reopen, postmortem and export | ✅ Done ([#4](https://github.com/ashutosh-coditas/incident-hub/pull/4)) |
 | 5 | S6 + S7 | **dashboard, stakeholder, ai-assist**: overview and filters, read-only view, AI with fallback | 🔍 In review |
-| 6 | S8 | **Harden and ship**: remaining tests, QA checklist, security pass, polish, demo seed, optional deploy | ⏳ Planned |
+| 6 | S8 | **Harden and ship**: remaining tests, QA checklist, security pass, polish, demo seed, optional deploy | 🔍 In review |
 
 If time runs short, features are cut in this order: AI assist → stakeholder view → filters/search → update templates → reopen.
 
@@ -138,6 +138,9 @@ pnpm db:migrate              # apply migrations
 pnpm db:seed                 # demo users and services (safe to re-run)
 pnpm dev                     # http://localhost:3000   (health: /api/health)
 ```
+
+### What the demo seed contains
+The seed adds the four demo users, six services and three incidents (only when there are no incidents yet): **INC-001** an active SEV2 with an overdue update and open actions, **INC-002** a resolved SEV3 waiting for its postmortem, and **INC-003** a closed SEV1 with a finished postmortem. The [demo script](docs/demo-script.md) walks through them in five minutes.
 
 ### Optional: AI assist
 The app works fully without AI. To enable the AI drafts, set these in `.env` (server-side only, never committed):
@@ -165,11 +168,13 @@ All use the password `Demo1234!`.
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` / `pnpm build` | Run / build the app |
+| `pnpm dev` / `pnpm build` / `pnpm start` | Run in development / build / run the production build |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Quality gates (run all three before every PR) |
 | `pnpm format` | Prettier |
 | `pnpm db:up` / `pnpm db:down` | Start / stop local PostgreSQL |
 | `pnpm db:generate` · `db:migrate` · `db:seed` | Prisma client, migrations, demo data |
+| `pnpm db:reset` | **Drops the local database**, re-applies migrations and re-seeds (clean demo) |
+| `pnpm smoke` | End-to-end API smoke test against a running server (`BASE_URL`, default `http://localhost:3000`) |
 
 ---
 
@@ -245,7 +250,10 @@ Two rules live in the database itself: **one active commander per incident** (pa
 - Session cookie is **HTTP-only** and **SameSite**; secure in production. Users are re-checked on every request, so deactivation is immediate.
 - Login uses a generic error, timing equalisation and a **rate limit**.
 - Same-origin check on every state-changing request; permissions checked **server-side** on every endpoint.
-- User text (updates, notes, postmortems) is rendered as text, never raw HTML.
+- User text (updates, notes, postmortems) is rendered as text, never raw HTML; the Markdown export neutralises HTML.
+- Every input is validated with **Zod** on the server; ids in URLs are validated too.
+- Security headers on every response (`nosniff`, no framing, referrer and permissions policies, CSP for framing and forms).
+- AI prompts contain only incident facts and timeline text, with emails and secret-like text removed.
 - Secrets live only in environment variables; `.env` is never committed (a commit hook blocks it). The AI key stays server-side.
 
 ---
@@ -253,6 +261,7 @@ Two rules live in the database itself: **one active commander per incident** (pa
 ## 🧪 Quality
 
 - **Definition of done** for every slice: UI + API + DB work end to end, inputs validated, permissions enforced, a timeline event for every state change, unit tests for new rules, `lint` + `typecheck` + `test` green, checked at phone width in dark and light, seed still loads.
+- **Regression net:** unit tests for every business rule plus `pnpm smoke` (about 90 end-to-end API checks: roles, concurrency, lifecycle, security basics). The full [release checklist](docs/release-checklist.md) lists what is automated and what needs a person in a browser.
 - Each module keeps its own **spec, design, plan, tasks and test cases** with linked IDs (for example `IDN-REQ-03` → `IDN-T03` → `IDN-TC-05`).
 
 ---
@@ -269,6 +278,7 @@ Two rules live in the database itself: **one active commander per incident** (pa
 | [`docs/decisions.md`](docs/decisions.md) | Decisions log |
 | [`docs/conventions.md`](docs/conventions.md) · [`docs/glossary.md`](docs/glossary.md) | Naming rules, terms |
 | [`docs/demo-script.md`](docs/demo-script.md) | 5-minute demo walkthrough |
+| [`docs/release-checklist.md`](docs/release-checklist.md) | QA and security checklist with the latest results |
 | [`docs/module-index.md`](docs/module-index.md) | All 10 modules and their status |
 | `src/modules/<name>/docs/` | Per-module spec, design, plan, tasks, test cases |
 | [`AGENTS.md`](AGENTS.md) · `.cursor/rules/` | Working agreements for developers and AI agents |
